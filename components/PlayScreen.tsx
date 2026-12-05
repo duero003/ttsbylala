@@ -122,6 +122,7 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
   const lastSavedElapsedRef = useRef(initial.progress.elapsedSeconds ?? 0);
   const finishedRef = useRef(false);
   const keyHandlerRef = useRef<(key: string, shift: boolean) => boolean>(() => false);
+  const lastInputLengthRef = useRef<string>("");
 
   useEffect(() => {
     inkRef.current = ink;
@@ -854,9 +855,19 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
         aria-label="Papan ketik teka-teki silang"
         onInput={(event) => {
           const value = event.currentTarget.value;
+          if (!value) return;
           const letter = value.replace(/[^a-zA-Z]/g, "").slice(-1).toUpperCase();
+          if (letter === lastInputLengthRef.current) {
+            event.currentTarget.value = "";
+            return;
+          }
+          lastInputLengthRef.current = letter;
           event.currentTarget.value = "";
-          if (letter) typeLetter(letter);
+          if (letter) {
+            typeLetter(letter);
+            // Reset after short delay to allow next input
+            setTimeout(() => { lastInputLengthRef.current = ""; }, 50);
+          }
         }}
         onKeyDown={(event) => {
           if (handleKeyInput(event.key, event.shiftKey)) {
