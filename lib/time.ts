@@ -1,0 +1,68 @@
+import { DAILY } from "@/config/game";
+
+const TZ = DAILY.timeZone;
+
+/** Today's date in Asia/Jakarta as YYYY-MM-DD. */
+export function jakartaDate(date: Date = new Date()): string {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: TZ,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const get = (type: string) => parts.find((part) => part.type === type)?.value ?? "";
+  return `${get("year")}-${get("month")}-${get("day")}`;
+}
+
+export function isValidDateString(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  // Date.parse rolls invalid calendar dates over, so round-trip to confirm.
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+function dateToUtc(dateStr: string): Date {
+  const [year, month, day] = dateStr.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day));
+}
+
+function utcToDate(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}
+
+export function addDays(dateStr: string, days: number): string {
+  const date = dateToUtc(dateStr);
+  date.setUTCDate(date.getUTCDate() + days);
+  return utcToDate(date);
+}
+
+/** Monday of the week containing dateStr (WIB calendar). */
+export function jakartaWeekStart(dateStr: string): string {
+  const date = dateToUtc(dateStr);
+  const day = date.getUTCDay(); // 0 = Sunday
+  const offset = (day + 6) % 7; // Monday = 0
+  date.setUTCDate(date.getUTCDate() - offset);
+  return utcToDate(date);
+}
+
+/** UTC ISO boundaries for a WIB calendar day. */
+export function jakartaDayRange(dateStr: string): { startIso: string; endIso: string } {
+  const start = new Date(`${dateStr}T00:00:00+07:00`);
+  const end = new Date(start.getTime() + 24 * 60 * 60 * 1000);
+  return { startIso: start.toISOString(), endIso: end.toISOString() };
+}
+
+/** UTC ISO boundaries for a WIB week starting on Monday. */
+export function jakartaWeekRange(weekStart: string): { startIso: string; endIso: string } {
+  const start = new Date(`${weekStart}T00:00:00+07:00`);
+  const end = new Date(start.getTime() + 7 * 24 * 60 * 60 * 1000);
+  return { startIso: start.toISOString(), endIso: end.toISOString() };
+}
+
+export function isSameJakartaDay(a: string | Date, b: string | Date): boolean {
+  return jakartaDate(typeof a === "string" ? new Date(a) : a) === jakartaDate(typeof b === "string" ? new Date(b) : b);
+}
+
+export function previousDate(dateStr: string): string {
+  return addDays(dateStr, -1);
+}

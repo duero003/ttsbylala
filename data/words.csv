@@ -1,0 +1,1070 @@
+word,clue,difficulty,category
+KUCING,"Hewan peliharaan berkumis yang suka mengeong",1,umum
+ANJING,"Hewan penjaga rumah yang menggonggong",1,umum
+KUDA,"Hewan berkaki empat yang biasa ditunggangi",1,umum
+SAPI,"Hewan ternak penghasil susu dan daging",1,umum
+KERBAU,"Hewan bertanduk yang suka berkubang di lumpur",2,umum
+KAMBING,"Hewan ternak yang suka makan rumput dan berjenggot",1,umum
+DOMBA,"Hewan berbulu tebal yang sering dijadikan simbol kurban",2,umum
+AYAM,"Unggas yang berkokok di pagi hari",1,umum
+BEBEK,"Unggas yang suka berenang dan berbunyi kwek",1,umum
+ANGSA,"Unggas berleher panjang berwarna putih",1,umum
+IKAN,"Hewan yang hidup di air dan bernapas dengan insang",1,umum
+CUMI,"Hewan laut bertentakel yang mengeluarkan tinta",1,umum
+UDANG,"Hewan laut berkulit keras yang menjadi bahan seafood",1,umum
+KEPITING,"Hewan bercangkang keras yang berjalan menyamping",1,umum
+KURAKURA,"Hewan bercangkang yang bergerak lambat",1,umum
+ULAR,"Reptil tak berkaki yang menjulurkan lidah",1,umum
+BUAYA,"Reptil besar bermulut panjang yang hidup di sungai",1,umum
+CICAK,"Reptil kecil yang merayap di dinding",1,umum
+KADAL,"Reptil berkaki empat yang suka berjemur",2,umum
+TOKEK,"Cicak besar yang berbunyi khas di malam hari",2,umum
+BURUNG,"Hewan bersayap yang umumnya bisa terbang",1,umum
+MERPATI,"Burung yang sering dilepas saat upacara",2,umum
+GAGAK,"Burung hitam pemakan bangkai yang bersuara keras",2,umum
+ELANG,"Burung pemangsa dengan penglihatan tajam",1,umum
+RAJAWALI,"Burung pemangsa besar yang menjadi lambang negara Indonesia",2,umum
+BEO,"Burung berwarna cerah yang pandai meniru suara",2,umum
+PIPIT,"Burung kecil yang sering terbang bergerombol",3,umum
+KENARI,"Burung kecil bersuara merdu berwarna kuning",2,umum
+MERAK,"Burung dengan ekor berbulu indah",2,umum
+KALKUN,"Unggas besar yang sering disantap saat perayaan syukur",3,umum
+PAUS,"Mamalia laut terbesar di bumi",1,umum
+LUMBALUMBA,"Mamalia laut cerdas yang sering melompat",1,umum
+HIU,"Ikan laut bergigi tajam yang ditakuti",1,umum
+TUNA,"Ikan laut besar yang sering dijadikan steak",1,umum
+SARDEN,"Ikan kecil yang sering dikemas dalam kaleng",1,umum
+TONGKOL,"Ikan laut besar yang mirip tuna",2,umum
+LELE,"Ikan air tawar berkumis yang sering dibakar",1,umum
+NILA,"Ikan air tawar budidaya berwarna gelap",2,umum
+GURAME,"Ikan air tawar yang sering dibudidayakan",2,umum
+KAKAP,"Ikan laut yang menjadi bahan fillet",2,umum
+TERI,"Ikan kecil yang sering digoreng kering",1,umum
+PARI,"Ikan laut pipih yang berekor seperti cambuk",2,umum
+KELINCI,"Hewan bertelinga panjang yang suka wortel",1,umum
+TIKUS,"Hewan pengerat kecil yang suka keju",1,umum
+BERUANG,"Mamalia besar berbulu tebal yang suka madu",1,umum
+HARIMAU,"Kucing besar bermotif garis",1,umum
+SINGA,"Kucing besar jantan berjambul",1,umum
+GAJAH,"Mamalia terbesar di darat berbelalai",1,umum
+JERAPAH,"Mamalia berleher panjang dari Afrika",1,umum
+ZEBRA,"Mamalia Afrika bermotif hitam putih",1,umum
+KANCIL,"Mamalia kecil cerdik dalam dongeng",2,umum
+RUSA,"Mamalia bertanduk yang lincah",2,umum
+BABI,"Mamalia berhidung pesek yang suka berkubang",1,umum
+MONYET,"Primata yang pandai memanjat",1,umum
+GORILA,"Primata besar berbulu hitam",2,umum
+KANGURU,"Mamalia Australia yang melompat dengan kantung",2,umum
+KOALA,"Mamalia Australia pemakan daun eukaliptus",2,umum
+PANDA,"Beruang hitam putih pemakan bambu",2,umum
+SERIGALA,"Hewan liar yang melolong dan hidup berkelompok",2,umum
+RUBAH,"Hewan berbulu merah yang dikenal licik",2,umum
+MUSANG,"Hewan kecil yang suka mencuri ayam",2,umum
+LANDAK,"Hewan bertubuh penuh duri",2,umum
+KATAK,"Amfibi yang melompat dan bersuara",1,umum
+KODOK,"Amfibi berkulit kasar yang hidup di sawah",2,umum
+JANGKRIK,"Serangga kecil bersuara nyaring di malam hari",1,umum
+BELALANG,"Serangga pelompat pemakan daun",1,umum
+SEMUT,"Serangga kecil yang hidup berkoloni",1,umum
+LEBAH,"Serangga yang menghasilkan madu",1,umum
+NYAMUK,"Serangga penghisap darah yang berkembang biak di air",1,umum
+LALAT,"Serangga terbang yang suka hinggap di makanan",1,umum
+KUPUKUPU,"Serangga bersayap warna-warni",1,umum
+CAPUNG,"Serangga terbang bersayap tipis di dekat air",2,umum
+LABALABA,"Arachnida yang membuat jaring",1,umum
+CACING,"Hewan tak bertulang yang hidup di tanah",1,umum
+SIPUT,"Hewan bercangkang spiral yang bergerak lambat",1,umum
+KERANG,"Hewan laut bercangkang dua",1,umum
+UBURUBUR,"Hewan laut transparan berbentuk payung",2,umum
+BELUT,"Ikan air tawar berbentuk seperti ular",2,umum
+BIAWAK,"Reptil besar mirip buaya",3,umum
+IGUANA,"Reptil pemakan tumbuhan yang berkulit bersisik",3,umum
+APEL,"Buah bulat berwarna merah atau hijau",1,umum
+JERUK,"Buah sitrus berwarna oranye",1,umum
+MANGGA,"Buah tropis manis berwarna kuning",1,umum
+PISANG,"Buah panjang berwarna kuning",1,umum
+ANGGUR,"Buah kecil bergerombol yang menjadi bahan wine",1,umum
+SEMANGKA,"Buah besar berair dengan daging merah",1,umum
+MELON,"Buah bulat berjaring dengan daging hijau",1,umum
+PEPAYA,"Buah tropis berwarna oranye dengan biji hitam",1,umum
+NANAS,"Buah berkulit bersisik dan berdaun keras",1,umum
+SALAK,"Buah kecil berkulit cokelat bersisik",2,umum
+RAMBUTAN,"Buah berambut dengan daging putih",1,umum
+DURIAN,"Buah berduri dengan aroma menyengat",1,umum
+MANGGIS,"Buah ungu dengan kulit keras",2,umum
+KEDONDONG,"Buah hijau dengan biji berduri",3,umum
+JAMBU,"Buah berbentuk lonceng berwarna merah",1,umum
+SIRSAK,"Buah hijau berdaging putih berbiji hitam",2,umum
+SRIKAYA,"Buah berkulit bersisik dengan daging manis",2,umum
+SAWO,"Buah kecil berwarna cokelat dengan getah",2,umum
+KESEMEK,"Buah oranye berbentuk seperti tomat",3,umum
+MARKISA,"Buah berisi biji hitam dengan rasa asam",2,umum
+LEMON,"Buah sitrus berwarna kuning dengan rasa asam",1,umum
+KURMA,"Buah manis dari Timur Tengah yang sering jadi takjil",1,umum
+ZAITUN,"Buah kecil yang menghasilkan minyak",2,umum
+KELAPA,"Buah keras berisi air dan daging putih",1,umum
+CEMPEDAK,"Buah mirip nangka dengan aroma kuat",3,umum
+SUKUN,"Buah berwarna hijau yang enak digoreng",2,umum
+TIN,"Buah manis berwarna ungu yang sering dikeringkan",2,umum
+BLEWAH,"Buah bulat berwarna hijau dengan daging oranye",3,umum
+PERSIK,"Buah berbulu halus berdaging oranye",2,umum
+STROBERI,"Buah kecil merah berbintik",1,umum
+TOMAT,"Buah bulat merah yang sering dijadikan saus",1,umum
+TERONG,"Sayuran ungu berbentuk lonjong",1,umum
+WORTEL,"Sayuran oranye yang disukai kelinci",1,umum
+KENTANG,"Umbi berwarna cokelat untuk membuat keripik",1,umum
+KUBIS,"Sayuran berdaun padat berbentuk bulat",1,umum
+BAYAM,"Sayuran hijau berdaun lembut",1,umum
+KANGKUNG,"Sayuran hijau yang tumbuh di air",1,umum
+SAWI,"Sayuran hijau berdaun lebar",1,umum
+SELADA,"Sayuran hijau untuk lalapan",2,umum
+BUNCIS,"Sayuran berbentuk polong panjang",1,umum
+KACANG,"Biji kecil yang sering direbus atau digoreng",1,umum
+JAGUNG,"Tanaman berbuah kuning dengan rambut",1,umum
+LABU,"Buah besar berwarna oranye atau hijau",1,umum
+PARE,"Sayuran hijau berasa pahit",1,umum
+TIMUN,"Sayuran hijau berair untuk lalapan",1,umum
+PAPRIKA,"Sayuran berwarna cerah berbentuk lonceng",2,umum
+BAWANG,"Umbi berlapis yang membuat mata menangis",1,umum
+CABAI,"Bumbu pedas berwarna merah",1,umum
+JAHE,"Rempah beraroma hangat untuk wedang",1,umum
+KUNYIT,"Rempah kuning untuk pewarna alami",1,umum
+KENCUR,"Rempah beraroma khas untuk memasak",2,umum
+LENGKUAS,"Rempah berbatang keras untuk bumbu",2,umum
+SERAI,"Tanaman beraroma wangi untuk bumbu",2,umum
+KEMANGI,"Daun beraroma khas untuk lalapan",1,umum
+SELEDRI,"Sayuran batang hijau untuk sup",2,umum
+NASI,"Makanan pokok orang Indonesia",1,umum
+ROTI,"Makanan dari tepung yang dipanggang",1,umum
+MIE,"Makanan berhelai panjang dari tepung",1,umum
+BAKSO,"Bola daging dalam kuah",1,umum
+SOTO,"Sup berkuah kuning khas Indonesia",1,umum
+RENDANG,"Masakan daging berbumbu dari Sumatera Barat",1,umum
+SATE,"Daging tusuk yang dibakar",1,umum
+GADOGADO,"Sayuran rebus dengan saus kacang",1,umum
+TEMPE,"Makanan dari kedelai yang difermentasi",1,umum
+TAHU,"Makanan putih dari kedelai",1,umum
+TELUR,"Bahan makanan yang dihasilkan unggas",1,umum
+SUSU,"Minuman putih dari sapi",1,umum
+KOPI,"Minuman dari biji yang disangrai",1,umum
+TEH,"Minuman dari daun yang diseduh",1,umum
+GULA,"Bahan pemanis berwarna putih",1,umum
+GARAM,"Bumbu asin berwarna putih",1,umum
+MERICA,"Bumbu pedas berbentuk butiran",1,umum
+KECAP,"Bumbu hitam manis dari kedelai",1,umum
+SAUS,"Cairan pelengkap makanan",1,umum
+MENTEGA,"Lemak kuning dari susu",1,umum
+KEJU,"Produk susu berwarna kuning",1,umum
+MADU,"Cairan manis dari lebah",1,umum
+SELAI,"Olesan manis dari buah",1,umum
+KUE,"Makanan manis yang dipanggang",1,umum
+DONAT,"Kue bulat berlubang tengah",1,umum
+MARTABAK,"Kue dadar berisi daging atau cokelat",1,umum
+PIZZA,"Makanan Italia berupa roti dengan keju",1,umum
+BURGER,"Roti lapis berisi daging",1,umum
+PASTA,"Makanan Italia dari tepung",1,umum
+SPAGETI,"Mi panjang khas Italia",1,umum
+BUBUR,"Makanan bertekstur lembut dari beras",1,umum
+LONTONG,"Beras yang dibungkus daun dan direbus",1,umum
+KETUPAT,"Beras yang dianyam dalam daun kelapa",1,umum
+OPOR,"Masakan ayam berkuah santan",1,umum
+GULAI,"Masakan berkuah santan dan rempah",1,umum
+SAMBAL,"Saus pedas khas Indonesia",1,umum
+KERUPUK,"Makanan renyah dari tepung",1,umum
+EMPING,"Kerupuk dari biji melinjo",2,umum
+REMPEYEK,"Kerupuk dari campuran tepung dan sayur",2,umum
+SERABI,"Pancake tradisional dari tepung beras",2,umum
+DENDENG,"Daging sapi kering berbumbu",2,umum
+ABON,"Daging sapi yang disuwir halus",1,umum
+BATAGOR,"Jajanan dari tahu dan bakso",2,umum
+CILOK,"Jajanan berupa bakso kecil bertusuk",1,umum
+PEMPEK,"Jajanan dari tepung dan ikan",2,umum
+PEYEK,"Kerupuk tipis dengan kacang",2,umum
+NAGASARI,"Jajanan manis dari sagu",3,umum
+KLEPON,"Jajanan bola hijau berisi gula",1,umum
+ONDEONDE,"Jajanan bulat berisi kacang hijau",2,umum
+LUMPIA,"Jajanan gulungan berisi sayur",1,umum
+RISOLES,"Pastel goreng berisi sayuran",2,umum
+PISCOK,"Pisang goreng dengan tepung",1,umum
+NASGOR,"Nasi goreng dalam singkatan sehari-hari",1,umum
+MIGOR,"Mi goreng dalam singkatan sehari-hari",1,umum
+JAKARTA,"Ibu kota negara Indonesia",1,umum
+BANDUNG,"Ibu kota provinsi Jawa Barat",1,umum
+SURABAYA,"Ibu kota provinsi Jawa Timur",1,umum
+SEMARANG,"Ibu kota provinsi Jawa Tengah",1,umum
+YOGYAKARTA,"Kota yang terkenal dengan Malioboro dan keraton",1,umum
+MALANG,"Kota di Jawa Timur yang terkenal dengan apelnya",1,umum
+SOLO,"Kota di Jawa Tengah yang juga dikenal sebagai Surakarta",1,umum
+MEDAN,"Ibu kota provinsi Sumatera Utara",1,umum
+PALEMBANG,"Ibu kota provinsi Sumatera Selatan",1,umum
+PADANG,"Ibu kota provinsi Sumatera Barat",1,umum
+PEKANBARU,"Ibu kota provinsi Riau",2,umum
+MAKASSAR,"Ibu kota provinsi Sulawesi Selatan",1,umum
+MANADO,"Ibu kota provinsi Sulawesi Utara",2,umum
+DENPASAR,"Ibu kota provinsi Bali",1,umum
+MATARAM,"Ibu kota provinsi Nusa Tenggara Barat",2,umum
+KUPANG,"Ibu kota provinsi Nusa Tenggara Timur",2,umum
+JAYAPURA,"Ibu kota provinsi Papua",2,umum
+AMBON,"Ibu kota provinsi Maluku",1,umum
+TERNATE,"Kota di Maluku Utara yang terkenal dengan rempah",3,umum
+SAMARINDA,"Ibu kota provinsi Kalimantan Timur",2,umum
+BALIKPAPAN,"Kota minyak di Kalimantan Timur",3,umum
+PONTIANAK,"Ibu kota provinsi Kalimantan Barat",2,umum
+BENGKULU,"Provinsi di Sumatera yang terkenal dengan bunga rafflesia",2,umum
+JAMBI,"Provinsi di Sumatera yang dialiri sungai Batanghari",2,umum
+LAMPUNG,"Provinsi paling selatan di Sumatera",1,umum
+BOGOR,"Kota hujan dengan kebun raya",1,umum
+DEPOK,"Kota di Jawa Barat yang berbatasan dengan Jakarta",1,umum
+TANGERANG,"Kota di Banten dekat bandara Soekarno-Hatta",1,umum
+BEKASI,"Kota di Jawa Barat yang terkenal dengan kepadatan",1,umum
+CIREBON,"Kota di Jawa Barat yang terkenal dengan batik",1,umum
+PURWOKERTO,"Kota di Jawa Tengah yang dikenal sebagai kota satria",3,umum
+MAGELANG,"Kota di Jawa Tengah dekat Candi Borobudur",1,umum
+SALATIGA,"Kota kecil di Jawa Tengah yang berbatasan dengan Semarang",3,umum
+KUDUS,"Kota di Jawa Tengah yang terkenal dengan kretek",1,umum
+PATI,"Kabupaten di Jawa Tengah yang dilalui sungai Juwana",2,umum
+BLITAR,"Kota di Jawa Timur yang memiliki Candi Penataran",2,umum
+KEDIRI,"Kota di Jawa Timur yang terkenal dengan tahu",1,umum
+MADIUN,"Kota di Jawa Timur yang terkenal dengan pecel",2,umum
+JEMBER,"Kabupaten di Jawa Timur yang terkenal dengan tembakau",2,umum
+BANYUWANGI,"Kabupaten di ujung timur Jawa",2,umum
+GRESIK,"Kabupaten di Jawa Timur yang terkenal dengan bandeng",2,umum
+SIDOARJO,"Kabupaten di Jawa Timur yang terkenal dengan petis",3,umum
+MOJOKERTO,"Kota di Jawa Timur yang terkenal dengan onthel",3,umum
+PASURUAN,"Kota di Jawa Timur dekat Gunung Bromo",2,umum
+ACEH,"Provinsi paling barat Indonesia",1,umum
+RIAU,"Provinsi di Sumatera yang beribu kota Pekanbaru",1,umum
+SUMATERA,"Pulau terbesar keenam di dunia",1,umum
+KALIMANTAN,"Pulau yang sering disebut Borneo",1,umum
+SULAWESI,"Pulau berbentuk seperti kora-kora",1,umum
+PAPUA,"Provinsi di ujung timur Indonesia",1,umum
+MALUKU,"Kepulauan rempah di Indonesia timur",1,umum
+BALI,"Pulau dewata",1,umum
+JAWA,"Pulau terpadat di Indonesia",1,umum
+NUSA,"Kata yang berarti pulau",2,umum
+GUNUNG,"Bentuk muka bumi yang menjulang tinggi",1,umum
+SUNGAI,"Aliran air menuju laut",1,umum
+DANAU,"Genangan air luas di daratan",1,umum
+LAUT,"Perairan luas berair asin",1,umum
+PANTAI,"Batas antara darat dan laut",1,umum
+HUTAN,"Wilayah luas yang dipenuhi pohon",1,umum
+SAWAH,"Lahan basah untuk menanam padi",1,umum
+LADANG,"Lahan kering untuk bercocok tanam",1,umum
+KEBUN,"Area untuk menanam tanaman",1,umum
+BUKIT,"Gunung kecil",1,umum
+LEMBAH,"Tanah rendah di antara gunung",1,umum
+JURANG,"Lembah sempit dan curam",2,umum
+AIRTERJUN,"Aliran air yang jatuh dari ketinggian",1,umum
+MATAHARI,"Bintang pusat tata surya",1,umum
+BULAN,"Satelit alami bumi",1,umum
+BINTANG,"Benda langit yang bersinar",1,umum
+AWAN,"Kumpulan uap air di langit",1,umum
+HUJAN,"Air yang jatuh dari langit",1,umum
+PETIR,"Kilatan listrik di langit",1,umum
+ANGIN,"Udara yang bergerak",1,umum
+BADAI,"Cuaca buruk dengan angin kencang",1,umum
+SALJU,"Butiran es yang jatuh di daerah dingin",1,umum
+EMBUN,"Titik air di pagi hari",2,umum
+KABUT,"Uap air yang mengurangi jarak pandang",1,umum
+ASAP,"Gas dan partikel dari pembakaran",1,umum
+API,"Nyala yang panas dan terang",1,umum
+TANAH,"Lapisan permukaan bumi",1,umum
+BATU,"Benda keras dari mineral",1,umum
+PASIR,"Butiran halus di pantai",1,umum
+KERIKIL,"Batu kecil-kecil",1,umum
+KAYU,"Bahan dari batang pohon",1,umum
+DAUN,"Bagian tumbuhan untuk fotosintesis",1,umum
+BATANG,"Bagian tumbuhan penopang daun",1,umum
+AKAR,"Bagian tumbuhan yang menyerap air",1,umum
+BUNGA,"Organ reproduksi tumbuhan",1,umum
+RUMPUT,"Tumbuhan kecil berdaun sempit",1,umum
+POHON,"Tumbuhan berkayu berbatang besar",1,umum
+TERUMBU,"Karang laut yang menjadi rumah ikan",2,umum
+KARANG,"Struktur keras di dasar laut",1,umum
+PULAU,"Daratan yang dikelilingi air",1,umum
+TELAGA,"Danau kecil",2,umum
+RAWA,"Lahan basah berlumpur",1,umum
+GURUN,"Padang pasir yang luas",1,umum
+LAPANG,"Tanah luas untuk kegiatan",1,umum
+BENUA,"Daratan sangat luas di bumi",2,umum
+SAMUDRA,"Laut yang sangat luas",2,umum
+SELAT,"Perairan sempit di antara pulau",2,umum
+TELUK,"Laut yang menjorok ke darat",2,umum
+TANJUNG,"Daratan yang menjorok ke laut",1,umum
+DELTA,"Endapan di muara sungai",3,umum
+OASIS,"Sumber air di tengah gurun",2,umum
+GEMPA,"Getaran permukaan bumi",1,umum
+TSUNAMI,"Gelombang laut besar akibat gempa",1,umum
+BANJIR,"Air meluap ke daratan",1,umum
+LONGSOR,"Tanah yang runtuh dari lereng",2,umum
+ERUPSI,"Letusan gunung berapi",2,umum
+LAVA,"Magma yang keluar ke permukaan",2,umum
+MAGMA,"Batuan cair di bawah bumi",2,umum
+KRATER,"Lubang di puncak gunung berapi",3,umum
+GUNUNGAPI,"Gunung yang dapat meletus",2,umum
+PEGUNUNGAN,"Deretan gunung yang berdekatan",1,umum
+DOKTER,"Orang yang memeriksa dan mengobati pasien",1,umum
+GURU,"Orang yang mengajar di sekolah",1,umum
+POLISI,"Petugas yang menjaga keamanan",1,umum
+TENTARA,"Anggota pasukan negara",1,umum
+PETANI,"Orang yang bercocok tanam",1,umum
+NELAYAN,"Orang yang mencari ikan di laut",1,umum
+PEDAGANG,"Orang yang menjual barang",1,umum
+PENGACARA,"Orang yang mendampingi klien di pengadilan",1,umum
+HAKIM,"Orang yang memutus perkara di pengadilan",1,umum
+JAKSA,"Orang yang menuntut tersangka di pengadilan",2,umum
+INSINYUR,"Orang yang merancang bangunan atau mesin",2,umum
+ARSITEK,"Orang yang merancang bangunan",2,umum
+AKUNTAN,"Orang yang mengurus pembukuan",2,umum
+APOTEKER,"Orang yang meracik obat di apotek",2,umum
+PERAWAT,"Orang yang merawat pasien",1,umum
+BIDAN,"Orang yang membantu persalinan",1,umum
+SOPIR,"Orang yang mengemudikan kendaraan",1,umum
+PILOT,"Orang yang menerbangkan pesawat",1,umum
+PELAUT,"Orang yang bekerja di kapal",1,umum
+KOKI,"Orang yang memasak di restoran",1,umum
+PELUKIS,"Orang yang membuat karya di kanvas",1,umum
+PENYANYI,"Orang yang menyanyikan lagu",1,umum
+PENARI,"Orang yang menari di panggung",1,umum
+AKTOR,"Orang yang berperan dalam film",1,umum
+PENULIS,"Orang yang menghasilkan buku",1,umum
+WARTAWAN,"Orang yang meliput berita",1,umum
+TUKANG,"Orang yang bekerja dengan keterampilan tangan",1,umum
+MONTIR,"Orang yang memperbaiki kendaraan",1,umum
+PENJAHIT,"Orang yang membuat pakaian",1,umum
+KASIR,"Orang yang menerima pembayaran di toko",1,umum
+BARISTA,"Orang yang meracik kopi",2,umum
+DESAINER,"Orang yang membuat rancangan visual",1,umum
+ILMUWAN,"Orang yang meneliti ilmu pengetahuan",1,umum
+ASTRONOT,"Orang yang pergi ke luar angkasa",1,umum
+PETUGAS,"Orang yang bertugas menjaga sesuatu",1,umum
+PEMANDU,"Orang yang memimpin perjalanan wisata",2,umum
+PENERJEMAH,"Orang yang mengalihkan bahasa",2,umum
+NARASUMBER,"Orang yang memberi informasi dalam wawancara",2,umum
+PENELITI,"Orang yang melakukan riset",2,umum
+DOSEN,"Pengajar di perguruan tinggi",1,umum
+PUSTAKAWAN,"Orang yang mengelola perpustakaan",3,umum
+PENGAJAR,"Orang yang memberikan pelajaran",1,umum
+PEMILIK,"Orang yang memiliki sesuatu",1,umum
+PEMBALAP,"Orang yang mengendarai mobil balap",2,umum
+PESEPEDA,"Orang yang mengendarai sepeda",2,umum
+PENEMBAK,"Orang yang ahli menembak",2,umum
+KEPALA,"Bagian tubuh paling atas",1,umum
+RAMBUT,"Tumbuh di kulit kepala",1,umum
+MATA,"Indra untuk melihat",1,umum
+HIDUNG,"Indra untuk mencium bau",1,umum
+MULUT,"Bagian tubuh untuk makan",1,umum
+BIBIR,"Bagian berwarna di sekitar mulut",1,umum
+GIGI,"Struktur keras untuk mengunyah",1,umum
+LIDAH,"Organ untuk merasakan rasa",1,umum
+TELINGA,"Indra untuk mendengar",1,umum
+LEHER,"Penghubung kepala dan badan",1,umum
+BAHU,"Bagian tubuh di antara leher dan lengan",1,umum
+LENGAN,"Anggota tubuh dari bahu ke tangan",1,umum
+TANGAN,"Anggota tubuh untuk memegang",1,umum
+JARI,"Ujung tangan yang berjumlah lima",1,umum
+KUKU,"Lapisan keras di ujung jari",1,umum
+DADA,"Bagian depan tubuh di atas perut",1,umum
+PERUT,"Bagian tubuh di bawah dada",1,umum
+PUNGGUNG,"Sisi belakang tubuh",1,umum
+PINGGANG,"Bagian tubuh di atas pinggul",1,umum
+KAKI,"Anggota tubuh untuk berjalan",1,umum
+LUTUT,"Sendi di tengah kaki",1,umum
+BETIS,"Bagian belakang kaki bawah",1,umum
+TUMIT,"Bagian belakang telapak kaki",1,umum
+KULIT,"Lapisan terluar tubuh",1,umum
+DARAH,"Cairan merah dalam tubuh",1,umum
+JANTUNG,"Organ pemompa darah",1,umum
+PARU,"Organ pernapasan",1,umum
+HATI,"Organ penyaring racun",1,umum
+GINJAL,"Organ penyaring darah berbentuk kacang",1,umum
+USUS,"Saluran pencernaan",1,umum
+LAMBUNG,"Organ pencernaan berbentuk kantong",1,umum
+OTOT,"Jaringan untuk bergerak",1,umum
+TULANG,"Kerangka tubuh",1,umum
+SARAF,"Jaringan penghantar rangsang",1,umum
+OTAK,"Organ pusat berpikir",1,umum
+TENGKORAK,"Tulang pelindung otak",2,umum
+RAHANG,"Tulang untuk mengunyah",1,umum
+ALIS,"Rambut di atas mata",1,umum
+BULUMATA,"Rambut tipis di kelopak mata",2,umum
+KELOPAK,"Bagian yang menutup bola mata",2,umum
+PUPIL,"Bagian hitam di tengah mata",2,umum
+IRIS,"Bagian berwarna pada mata",2,umum
+GUSI,"Jaringan tempat gigi tertanam",2,umum
+AMANDEL,"Kelenjar di tenggorokan",2,umum
+TENGGOROK,"Saluran antara mulut dan kerongkongan",2,umum
+MEJA,"Perabot dengan permukaan datar untuk menulis",1,umum
+KURSI,"Perabot untuk duduk",1,umum
+LEMARI,"Perabot untuk menyimpan pakaian",1,umum
+PINTU,"Jalan masuk ke ruangan",1,umum
+JENDELA,"Bukaan di dinding untuk cahaya",1,umum
+ATAP,"Penutup bagian atas rumah",1,umum
+LANTAI,"Permukaan tempat berpijak",1,umum
+DINDING,"Pembatas ruangan",1,umum
+KASUR,"Tempat tidur empuk",1,umum
+BANTAL,"Alas kepala saat tidur",1,umum
+SELIMUT,"Penutup tubuh saat tidur",1,umum
+GORDEN,"Penutup jendela",1,umum
+KARPET,"Alas lantai dari kain tebal",1,umum
+LAMPU,"Sumber cahaya di ruangan",1,umum
+KIPAS,"Alat untuk menyejukkan ruangan",1,umum
+KULKAS,"Alat pendingin makanan",1,umum
+KOMPOR,"Alat untuk memasak",1,umum
+OVEN,"Alat pemanggang makanan",1,umum
+PANCI,"Wadah untuk merebus",1,umum
+WAJAN,"Penggorengan berbentuk cekung",1,umum
+PIRING,"Wadah datar untuk menyajikan makanan",1,umum
+GELAS,"Wadah untuk minum",1,umum
+SENDOK,"Alat untuk menyendok makanan",1,umum
+GARPU,"Alat makan dengan gigi",1,umum
+PISAU,"Alat untuk memotong",1,umum
+MANGKUK,"Wadah cekung untuk sup",1,umum
+TEKO,"Wadah untuk menuang air",1,umum
+CERET,"Wadah air untuk merebus",2,umum
+SAPU,"Alat untuk membersihkan lantai",1,umum
+PEL,"Alat untuk membersihkan lantai dengan air",1,umum
+EMBER,"Wadah air berbentuk tabung",1,umum
+SABUN,"Bahan untuk membersihkan tubuh",1,umum
+SIKAT,"Alat untuk merapikan rambut",1,umum
+HANDUK,"Kain untuk mengeringkan tubuh",1,umum
+TISU,"Kertas tipis untuk membersihkan",1,umum
+CANGKUL,"Alat untuk menggali tanah",2,umum
+ARIT,"Alat untuk memotong rumput",2,umum
+PALU,"Alat untuk memukul paku",1,umum
+TANG,"Alat untuk menjepit",1,umum
+OBENG,"Alat untuk memutar sekrup",1,umum
+GERGAJI,"Alat untuk memotong kayu",1,umum
+BOR,"Alat untuk membuat lubang",1,umum
+PAKU,"Benda logam untuk menyatukan kayu",1,umum
+KAWAT,"Tali dari logam",1,umum
+TALI,"Benda panjang untuk mengikat",1,umum
+JARUM,"Alat kecil untuk menjahit",1,umum
+BENANG,"Tali untuk menjahit",1,umum
+GUNTING,"Alat untuk memotong kertas",1,umum
+PENGGARIS,"Alat untuk mengukur dan menggambar garis",1,umum
+PENSIL,"Alat tulis dengan grafit",1,umum
+PENA,"Alat tulis dengan tinta",1,umum
+BUKU,"Kumpulan halaman untuk dibaca",1,umum
+KERTAS,"Lembaran tipis untuk menulis",1,umum
+MAP,"Sampul untuk menyimpan dokumen",1,umum
+TAS,"Wadah untuk membawa barang",1,umum
+DOMPET,"Wadah untuk menyimpan uang",1,umum
+KUNCI,"Alat untuk membuka gembok",1,umum
+JAM,"Alat penunjuk waktu",1,umum
+TELEVISI,"Alat untuk menonton siaran",1,umum
+RADIO,"Alat penerima siaran suara",1,umum
+TELEPON,"Alat untuk berkomunikasi jarak jauh",1,umum
+KOMPUTER,"Mesin untuk mengolah data",1,umum
+LAPTOP,"Komputer portabel",1,umum
+TABLET,"Komputer layar sentuh",1,umum
+KAMERA,"Alat untuk mengambil foto",1,umum
+SEPEDA,"Kendaraan roda dua tanpa mesin",1,umum
+MOTOR,"Kendaraan roda dua bermesin",1,umum
+MOBIL,"Kendaraan roda empat",1,umum
+BUS,"Kendaraan umum besar",1,umum
+TRUK,"Kendaraan pengangkut barang",1,umum
+KERETA,"Kendaraan yang berjalan di rel",1,umum
+PESAWAT,"Kendaraan terbang",1,umum
+KAPAL,"Kendaraan laut besar",1,umum
+PERAHU,"Kendaraan air kecil",1,umum
+SEPATU,"Alas kaki tertutup",1,umum
+SANDAL,"Alas kaki terbuka",1,umum
+KAUS,"Pakaian atasan berlengan pendek",1,umum
+KEMEJA,"Pakaian atasan berkerah",1,umum
+CELANA,"Pakaian untuk bagian bawah tubuh",1,umum
+JAKET,"Pakaian luar penahan dingin",1,umum
+TOPI,"Penutup kepala",1,umum
+SARUNG,"Kain panjang yang dililitkan",1,umum
+KACAMATA,"Alat bantu penglihatan",1,umum
+CINCIN,"Perhiasan di jari",1,umum
+KALUNG,"Perhiasan di leher",1,umum
+GELANG,"Perhiasan berbentuk lingkaran untuk tangan",1,umum
+ANTING,"Perhiasan di telinga",1,umum
+PAYUNG,"Alat pelindung dari hujan",1,umum
+SISIR,"Alat untuk merapikan rambut",1,umum
+KOREK,"Alat untuk menyalakan api",1,umum
+LILIN,"Benda berisi sumbu yang menyala",1,umum
+BATERAI,"Sumber daya listrik portabel",1,umum
+LAMPION,"Lampu hias yang digantung",2,umum
+GEMBOK,"Alat pengunci pintu",1,umum
+SETRIKA,"Alat untuk melicinkan pakaian",1,umum
+MESIN,"Alat yang mengubah energi",1,umum
+ROBOT,"Mesin yang dapat bergerak otomatis",1,umum
+DRONE,"Pesawat tanpa awak",2,umum
+HELM,"Pelindung kepala pengendara",1,umum
+JAS,"Pakaian resmi berlengan panjang",1,umum
+DASI,"Pelengkap pakaian di leher",1,umum
+SABUK,"Pengikat pinggang",1,umum
+KANCING,"Penutup pakaian",1,umum
+RESLETING,"Penutup pakaian yang dapat dibuka",2,umum
+
+SEKOLAH,"Tempat menuntut ilmu",1,umum
+KELAS,"Ruang tempat belajar",1,umum
+MURID,"Orang yang belajar di sekolah",1,umum
+SISWA,"Pelajar di sekolah",1,umum
+PELAJAR,"Orang yang sedang menuntut ilmu",1,umum
+MAHASISWA,"Pelajar di perguruan tinggi",1,umum
+KULIAH,"Kegiatan belajar di kampus",1,umum
+KAMPUS,"Lingkungan perguruan tinggi",1,umum
+PENGHAPUS,"Alat untuk menghilangkan tulisan pensil",1,umum
+PAPAN,"Alas untuk menulis dengan kapur",1,umum
+KAPUR,"Bahan putih untuk menulis di papan",1,umum
+SERAGAM,"Pakaian resmi yang sama bagi siswa",1,umum
+KANTIN,"Tempat makan di sekolah",1,umum
+UJIAN,"Kegiatan mengukur kemampuan belajar",1,umum
+NILAI,"Angka hasil evaluasi belajar",1,umum
+RAPOR,"Buku laporan hasil belajar",1,umum
+KAMUS,"Buku berisi daftar kata",1,umum
+ATLAS,"Kumpulan peta",2,umum
+GLOBE,"Bola dunia",2,umum
+PETA,"Gambar permukaan bumi",1,umum
+SOAL,"Pertanyaan dalam ujian",1,umum
+JAWABAN,"Respons terhadap pertanyaan",1,umum
+LULUS,"Berhasil menyelesaikan sekolah",1,umum
+WISUDA,"Upacara kelulusan",2,umum
+BEASISWA,"Bantuan biaya pendidikan",2,umum
+SEPAKBOLA,"Olahraga beregu dengan bola dan gawang",1,umum
+BASKET,"Olahraga memasukkan bola ke ring",1,umum
+VOLI,"Olahraga memukul bola melewati net",1,umum
+TENIS,"Olahraga memukul bola dengan raket",1,umum
+BADMINTON,"Olahraga memukul kok",1,umum
+RENANG,"Olahraga di air",1,umum
+LARI,"Olahraga bergerak cepat dengan kaki",1,umum
+LOMPAT,"Gerakan meninggalkan tanah",1,umum
+LEMPAR,"Gerakan membuang sesuatu ke udara dengan tangan",1,umum
+PANAH,"Senjata berupa busur dan anak berujung runcing",1,umum
+GULAT,"Olahraga adu kekuatan tubuh",1,umum
+KARATE,"Bela diri dari Jepang",1,umum
+JUDO,"Bela diri Jepang dengan lemparan",2,umum
+TINJU,"Olahraga adu pukul",1,umum
+SILAT,"Bela diri tradisional Indonesia",1,umum
+MARATON,"Lomba lari jarak jauh",2,umum
+JOGING,"Lari santai untuk kebugaran",1,umum
+BOLA,"Benda bulat untuk olahraga",1,umum
+GAWANG,"Tiang tempat bola masuk",1,umum
+RAKET,"Alat pemukul bola tenis",1,umum
+GOLF,"Olahraga memukul bola kecil ke lubang",2,umum
+PELARI,"Orang yang berlari",2,umum
+PELATIH,"Orang yang melatih atlet",1,umum
+ATLET,"Olahragawan profesional",1,umum
+JUARA,"Pemenang pertandingan",1,umum
+MEDALI,"Penghargaan dari logam",1,umum
+TROFI,"Piala penghargaan",1,umum
+SKOR,"Angka hasil pertandingan",1,umum
+WASIT,"Pengadil pertandingan",1,umum
+STADION,"Tempat pertandingan sepak bola",1,umum
+LAPANGAN,"Area untuk olahraga",1,umum
+GITAR,"Alat musik petik berdawai",1,umum
+PIANO,"Alat musik dengan tuts hitam putih",1,umum
+BIOLA,"Alat musik gesek berdawai empat",1,umum
+DRUM,"Alat musik pukul",1,umum
+SERULING,"Alat musik tiup dari bambu",2,umum
+GENDANG,"Alat musik pukul dari kulit",1,umum
+ANGKLUNG,"Alat musik bambu dari Jawa Barat",1,umum
+KOLINTANG,"Alat musik pukul dari kayu",2,umum
+SULING,"Alat musik tiup kecil",2,umum
+REBANA,"Alat musik pukul bermembran",2,umum
+TAMBURIN,"Alat musik pukul dengan kerincingan",2,umum
+PIANIKA,"Alat musik tiup dengan tuts",2,umum
+VOKAL,"Suara manusia dalam musik",2,umum
+SENI,"Karya yang mengutamakan keindahan",1,umum
+LUKIS,"Kegiatan membuat gambar dengan cat",1,umum
+TARI,"Gerakan tubuh berirama",1,umum
+LAGU,"Karya musik dengan syair",1,umum
+IRAMA,"Pola bunyi yang teratur",1,umum
+MELODI,"Rangkaian nada yang enak didengar",1,umum
+RITME,"Pola ketukan dalam musik",2,umum
+SYAIR,"Kata-kata dalam puisi atau lagu",1,umum
+PUISI,"Karya sastra dengan bahasa indah",1,umum
+DRAMA,"Karya sastra untuk dipentaskan",1,umum
+TEATER,"Seni pertunjukan di panggung",1,umum
+FILM,"Karya gambar bergerak",1,umum
+WAYANG,"Seni pertunjukan boneka tradisional",1,umum
+BATIK,"Kain bermotif khas Indonesia",1,umum
+ORKESTRA,"Kelompok pemusik besar",2,umum
+KONSER,"Pertunjukan musik",1,umum
+PENTAS,"Panggung pertunjukan",1,umum
+PANGGUNG,"Tempat pertunjukan",1,umum
+TARIAN,"Karya gerak tubuh berirama",2,umum
+PENYAIR,"Orang yang menulis puisi",2,umum
+SASTRA,"Karya tulis bernilai seni",2,umum
+NOVEL,"Karya fiksi panjang",1,umum
+CERPEN,"Kisah fiksi pendek",1,umum
+KOMIK,"Cerita bergambar",1,umum
+KARTUN,"Gambar lucu",1,umum
+SKETSA,"Gambar kasar sebagai rancangan",2,umum
+PATUNG,"Karya seni tiga dimensi",1,umum
+UKIRAN,"Karya seni dari kayu",1,umum
+KERAMIK,"Karya seni dari tanah liat",2,umum
+MOZAIK,"Karya seni dari potongan kecil",2,umum
+FOTOGRAFI,"Seni mengambil gambar",2,umum
+KOREOGRAFI,"Seni menyusun gerakan tari",3,umum
+MUSIK,"Seni bunyi berirama",1,umum
+NYANYIAN,"Hasil suara bernada",2,umum
+SUARA,"Bunyi yang dihasilkan manusia",1,umum
+NADA,"Tinggi rendah bunyi",1,umum
+TEMPO,"Kecepatan irama lagu",2,umum
+AKOR,"Kombinasi nada",3,umum
+ORGEL,"Alat musik papan tuts",3,umum
+HARMONIKA,"Alat musik tiup kecil",2,umum
+SAKSOFON,"Alat musik tiup logam",2,umum
+TEROMET,"Alat musik tiup logam",2,umum
+KLARINET,"Alat musik tiup kayu",3,umum
+GONG,"Alat musik pukul besar",1,umum
+KENDANG,"Alat musik pukul dari kulit",2,umum
+GAMELAN,"Ansambel musik tradisional Jawa",2,umum
+KECAPI,"Alat musik petik",2,umum
+SASANDO,"Alat musik petik dari Nusa Tenggara Timur",3,umum
+TIFA,"Alat musik pukul dari Papua",3,umum
+GAMBUS,"Alat musik petik dari Timur Tengah",3,umum
+BESAR,"Lawan kata kecil",1,umum
+KECIL,"Lawan kata besar",1,umum
+PANJANG,"Lawan kata pendek",1,umum
+PENDEK,"Lawan kata panjang",1,umum
+TINGGI,"Lawan kata rendah",1,umum
+RENDAH,"Lawan kata tinggi",1,umum
+CEPAT,"Lawan kata lambat",1,umum
+LAMBAT,"Lawan kata cepat",1,umum
+PANAS,"Lawan kata dingin",1,umum
+DINGIN,"Lawan kata panas",1,umum
+MULIA,"Sifat terhormat dan luhur",2,umum
+BAIK,"Lawan kata buruk",1,umum
+BURUK,"Lawan kata baik",1,umum
+BARU,"Lawan kata lama",1,umum
+LAMA,"Lawan kata baru",1,umum
+MUDA,"Lawan kata tua",1,umum
+TUA,"Lawan kata muda",1,umum
+KAYA,"Lawan kata miskin",1,umum
+MISKIN,"Lawan kata kaya",1,umum
+KUAT,"Lawan kata lemah",1,umum
+LEMAH,"Lawan kata kuat",1,umum
+TERANG,"Lawan kata gelap",1,umum
+GELAP,"Lawan kata terang",1,umum
+BERSIH,"Lawan kata kotor",1,umum
+KOTOR,"Lawan kata bersih",1,umum
+RAMAI,"Lawan kata sepi",1,umum
+SEPI,"Lawan kata ramai",1,umum
+MURAH,"Lawan kata mahal",1,umum
+MAHAL,"Lawan kata murah",1,umum
+MUDAH,"Lawan kata sulit",1,umum
+SULIT,"Lawan kata mudah",1,umum
+CANTIK,"Sifat wajah yang elok",1,umum
+TAMPAN,"Sifat wajah pria yang elok",1,umum
+JAHAT,"Sifat suka berbuat buruk",1,umum
+BENAR,"Sesuai dengan kenyataan",1,umum
+SALAH,"Tidak sesuai dengan kenyataan",1,umum
+ASAM,"Rasa seperti jeruk",1,umum
+MANIS,"Rasa seperti gula",1,umum
+PAHIT,"Rasa seperti obat",1,umum
+ASIN,"Rasa seperti garam",1,umum
+PEDAS,"Rasa seperti cabai",1,umum
+TAJAM,"Sifat pisau yang mudah memotong",1,umum
+TUMPUL,"Lawan kata tajam",1,umum
+LEBAR,"Lawan kata sempit",1,umum
+SEMPIT,"Lawan kata lebar",1,umum
+BERAT,"Lawan kata ringan",1,umum
+RINGAN,"Lawan kata berat",1,umum
+JAUH,"Lawan kata dekat",1,umum
+DEKAT,"Lawan kata jauh",1,umum
+AWAL,"Lawan kata akhir",1,umum
+AKHIR,"Lawan kata awal",1,umum
+RAJIN,"Sifat suka bekerja keras",1,umum
+MALAS,"Sifat tidak suka bekerja",1,umum
+CERDAS,"Sifat cepat memahami",1,umum
+BODOH,"Lawan kata cerdas",1,umum
+SABAR,"Sifat tahan menghadapi kesulitan",1,umum
+MARAH,"Emosi tidak senang",1,umum
+SENANG,"Emosi gembira",1,umum
+SEDIH,"Emosi murung",1,umum
+TAKUT,"Perasaan waswas",1,umum
+BERANI,"Sifat tidak takut",1,umum
+JUJUR,"Sifat berkata sesuai kenyataan",1,umum
+BOHONG,"Ucapan yang tidak sesuai kenyataan",1,umum
+SETIA,"Sifat selalu dapat dipercaya",1,umum
+RAMAH,"Sifat mudah bergaul dan menyenangkan",1,umum
+SOPAN,"Sifat hormat kepada orang lain",1,umum
+KASAR,"Lawan kata halus",1,umum
+HALUS,"Lawan kata kasar",1,umum
+LEMBUT,"Sifat tidak keras",1,umum
+KERAS,"Lawan kata lembut",1,umum
+BASI,"Makanan yang sudah tidak layak dimakan",1,umum
+SEGAR,"Kondisi makanan yang baru",1,umum
+BUSUK,"Bau tidak sedap dari barang rusak",1,umum
+WANGI,"Bau yang menyenangkan",1,umum
+HARUM,"Bau yang sedap",2,umum
+TAWAR,"Rasa hambar",2,umum
+GURIH,"Rasa khas makanan berlemak",2,umum
+RENYAH,"Sifat makanan yang mudah patah",1,umum
+KENYAL,"Sifat makanan yang liat",2,umum
+LICIN,"Permukaan yang sulit dipegang",1,umum
+BASAH,"Lawan kata kering",1,umum
+KERING,"Lawan kata basah",1,umum
+HANGAT,"Suhu yang sedikit panas",1,umum
+SEJUK,"Suhu yang sedikit dingin",1,umum
+SILAU,"Kondisi mata terganggu cahaya",2,umum
+REDUP,"Cahaya yang tidak terang",2,umum
+RINDANG,"Kondisi teduh karena daun",2,umum
+TEDUH,"Terlindung dari panas",2,umum
+GERSANG,"Tanah yang kering dan tandus",2,umum
+SUBUR,"Tanah yang banyak mengandung hara",1,umum
+TANDUS,"Tanah yang tidak subur",2,umum
+MAKMUR,"Kondisi hidup serba cukup",2,umum
+MEWAH,"Kondisi serba mahal dan megah",2,umum
+HEMAT,"Sifat tidak boros",1,umum
+BOROS,"Sifat menghabiskan uang berlebihan",1,umum
+GEMUK,"Lawan kata kurus",1,umum
+KURUS,"Lawan kata gemuk",1,umum
+BICARA,"Berkomunikasi dengan kata-kata",1,umum
+MANDI,"Membersihkan tubuh dengan air",1,umum
+BERLARI,"Bergerak cepat dengan kaki",1,umum
+MELOMPAT,"Bergerak meninggalkan tanah",1,umum
+MEMASAK,"Membuat makanan dengan panas",1,umum
+MENYANYI,"Mengeluarkan suara bernada",1,umum
+MENARI,"Bergerak mengikuti irama",1,umum
+MELUKIS,"Membuat gambar dengan cat",1,umum
+MEMBANTU,"Memberikan pertolongan",1,umum
+MEMBERI,"Menyerahkan sesuatu kepada orang lain",1,umum
+MENERIMA,"Mendapat sesuatu",1,umum
+MEMINTA,"Mengajukan permohonan",1,umum
+MENJAWAB,"Memberikan respons",1,umum
+BERTANYA,"Meminta keterangan",1,umum
+MEMBELI,"Mendapat barang dengan membayar",1,umum
+MENJUAL,"Menyerahkan barang dengan menerima uang",1,umum
+MEMBAYAR,"Menyerahkan uang sebagai pelunasan",1,umum
+MENABUNG,"Menyimpan uang untuk masa depan",1,umum
+MEMINJAM,"Mengambil barang untuk dipakai sementara",1,umum
+PAKAI,"Memakai sesuatu",1,umum
+MEMBUAT,"Menghasilkan sesuatu",1,umum
+MERUSAK,"Membuat sesuatu tidak berfungsi",1,umum
+PERBAIKI,"Membuat sesuatu berfungsi kembali",1,umum
+MENEMUKAN,"Mendapat sesuatu yang hilang",1,umum
+KEHILANGAN,"Tidak lagi memiliki sesuatu",1,umum
+MENANG,"Berhasil dalam pertandingan",1,umum
+KALAH,"Tidak berhasil dalam pertandingan",1,umum
+DATANG,"Tiba di suatu tempat",1,umum
+PERGI,"Meninggalkan suatu tempat",1,umum
+MAKAN,"Menelan sesuatu untuk mengisi perut",1,umum
+MINUM,"Menelan cairan untuk menghilangkan haus",1,umum
+TIDUR,"Beristirahat dengan mata tertutup",1,umum
+BANGUN,"Keluar dari posisi tidur",1,umum
+DUDUK,"Berada di atas kursi",1,umum
+BERDIRI,"Berada dengan kaki tegak",1,umum
+JALAN,"Bergerak dengan melangkahkan kaki",1,umum
+TERBANG,"Bergerak di udara",1,umum
+BERENANG,"Bergerak di dalam air",1,umum
+MEMBACA,"Melihat dan memahami tulisan",1,umum
+MENULIS,"Membuat tulisan",1,umum
+MENDENGAR,"Menangkap bunyi dengan telinga",1,umum
+MELIHAT,"Menangkap cahaya dengan mata",1,umum
+BERPIKIR,"Mengolah informasi di otak",1,umum
+BELAJAR,"Menambah pengetahuan",1,umum
+MENGAJAR,"Memberikan pengetahuan",1,umum
+BEKERJA,"Melakukan kegiatan untuk menghasilkan sesuatu",1,umum
+BERMAIN,"Melakukan kegiatan untuk bersenang-senang",1,umum
+TERTAWA,"Mengeluarkan suara karena lucu",1,umum
+MENANGIS,"Mengeluarkan air mata",1,umum
+TERSENYUM,"Menggerakkan mulut tanda senang",1,umum
+SATU,"Bilangan setelah nol",1,umum
+DUA,"Bilangan setelah satu",1,umum
+TIGA,"Bilangan setelah dua",1,umum
+EMPAT,"Bilangan setelah tiga",1,umum
+LIMA,"Bilangan setelah empat",1,umum
+ENAM,"Bilangan setelah lima",1,umum
+TUJUH,"Bilangan setelah enam",1,umum
+DELAPAN,"Bilangan setelah tujuh",1,umum
+SEMBILAN,"Bilangan setelah delapan",1,umum
+SEPULUH,"Bilangan setelah sembilan",1,umum
+SEBELAS,"Bilangan setelah sepuluh",1,umum
+DUABELAS,"Bilangan setelah sebelas",1,umum
+DUAPULUH,"Dua kali sepuluh",1,umum
+TIGAPULUH,"Tiga kali sepuluh",2,umum
+SERATUS,"Sepuluh kali sepuluh",1,umum
+SERIBU,"Sepuluh kali seratus",1,umum
+SEJUTA,"Seribu kali seribu",1,umum
+JUTA,"Bilangan dengan enam nol",1,umum
+MILIAR,"Bilangan dengan sembilan nol",2,umum
+TRILIUN,"Bilangan dengan dua belas nol",2,umum
+NOL,"Bilangan yang nilainya kosong",1,umum
+MERAH,"Warna darah",1,umum
+BIRU,"Warna langit cerah",1,umum
+HIJAU,"Warna daun",1,umum
+KUNING,"Warna matahari",1,umum
+PUTIH,"Warna salju",1,umum
+HITAM,"Warna arang",1,umum
+UNGU,"Warna campuran merah dan biru",1,umum
+COKLAT,"Warna seperti bubuk kakao",1,umum
+JINGGA,"Warna seperti buah jeruk",1,umum
+EMAS,"Logam mulia berwarna kuning",1,umum
+PERAK,"Logam berwarna putih mengilap",1,umum
+PERUNGGU,"Warna campuran merah dan biru tua",2,umum
+SENIN,"Hari pertama dalam seminggu",1,umum
+SELASA,"Hari kedua dalam seminggu",1,umum
+RABU,"Hari ketiga dalam seminggu",1,umum
+KAMIS,"Hari keempat dalam seminggu",1,umum
+JUMAT,"Hari kelima dalam seminggu",1,umum
+SABTU,"Hari keenam dalam seminggu",1,umum
+MINGGU,"Hari ketujuh dalam satu pekan",1,umum
+JANUARI,"Bulan pertama dalam setahun",1,umum
+FEBRUARI,"Bulan kedua dalam setahun",1,umum
+MARET,"Bulan ketiga dalam setahun",1,umum
+APRIL,"Bulan keempat dalam setahun",1,umum
+MEI,"Bulan kelima dalam setahun",1,umum
+JUNI,"Bulan keenam dalam setahun",1,umum
+JULI,"Bulan ketujuh dalam setahun",1,umum
+AGUSTUS,"Bulan kedelapan dalam setahun",1,umum
+SEPTEMBER,"Bulan kesembilan dalam setahun",1,umum
+OKTOBER,"Bulan kesepuluh dalam setahun",1,umum
+NOVEMBER,"Bulan kesebelas dalam setahun",1,umum
+DESEMBER,"Bulan kedua belas dalam setahun",1,umum
+
+INDONESIA,"Negara kepulauan terbesar di dunia",1,umum
+MALAYSIA,"Negara tetangga dengan menara Petronas",1,umum
+SINGAPURA,"Negara dengan patung merlion",1,umum
+THAILAND,"Negara gajah putih di Asia Tenggara",1,umum
+VIETNAM,"Negara di Asia Tenggara dengan ibu kota Hanoi",1,umum
+FILIPINA,"Negara kepulauan di Asia Tenggara dengan ibu kota Manila",1,umum
+JEPANG,"Negara asal bunga sakura",1,umum
+KOREA,"Semenanjung di Asia Timur yang terkenal dengan K-pop",1,umum
+CINA,"Negara dengan Tembok Besar",1,umum
+INDIA,"Negara dengan Taj Mahal",1,umum
+AUSTRALIA,"Negara asal hewan kangguru",1,umum
+AMERIKA,"Negara dengan Patung Liberty",1,umum
+INGGRIS,"Negara dengan menara Big Ben",1,umum
+PRANCIS,"Negara dengan menara Eiffel",1,umum
+JERMAN,"Negara dengan mobil BMW",1,umum
+ITALIA,"Negara asal pizza dan pasta",1,umum
+SPANYOL,"Negara dengan tari flamenco",1,umum
+BELANDA,"Negara dengan bunga tulip dan kincir angin",1,umum
+MESIR,"Negara dengan piramida",1,umum
+TURKI,"Negara yang terletak di dua benua",1,umum
+BRASIL,"Negara dengan hutan Amazon",1,umum
+KANADA,"Negara dengan daun maple di benderanya",1,umum
+MEKSIKO,"Negara asal taco",1,umum
+ARGENTINA,"Negara asal Lionel Messi",1,umum
+CINTA,"Perasaan sayang",1,umum
+RINDU,"Perasaan ingin bertemu",1,umum
+BAHAGIA,"Perasaan sangat senang",1,umum
+HARAPAN,"Keinginan yang diimpikan",1,umum
+MIMPI,"Pengalaman saat tidur",1,umum
+IDE,"Gagasan",1,umum
+PIKIRAN,"Hasil berpikir",1,umum
+INGATAN,"Sesuatu yang diingat",1,umum
+ILMU,"Pengetahuan yang dipelajari",1,umum
+PENDIDIKAN,"Proses menuntut ilmu",1,umum
+KEBIASAAN,"Perilaku yang dilakukan berulang",1,umum
+KESEHATAN,"Kondisi tubuh yang bebas penyakit",1,umum
+KEBERSIHAN,"Kondisi bebas kotoran",1,umum
+KEAMANAN,"Kondisi terlindung dari bahaya",1,umum
+TERTIB,"Kondisi yang rapi dan teratur",2,umum
+KEBEBASAN,"Kondisi tidak terikat",1,umum
+KEJUJURAN,"Sifat berkata sesuai kenyataan",1,umum
+KESABARAN,"Sifat tahan menghadapi kesulitan",1,umum
+KERJA,"Kegiatan untuk mencari nafkah",1,umum
+UANG,"Alat pembayaran",1,umum
+HARGA,"Nilai barang",1,umum
+PASAR,"Tempat jual beli",1,umum
+TOKO,"Tempat menjual barang",1,umum
+BANK,"Lembaga penyimpan uang",1,umum
+UTANG,"Pinjaman yang harus dibayar",1,umum
+LABA,"Keuntungan usaha",2,umum
+RUGI,"Kondisi usaha yang tidak untung",2,umum
+MODAL,"Uang awal untuk usaha",1,umum
+GAJI,"Upah pekerja",1,umum
+PAJAK,"Iuran wajib kepada negara",1,umum
+INVESTASI,"Penanaman modal",2,umum
+BISNIS,"Kegiatan usaha",1,umum
+PERUSAHAAN,"Badan usaha",1,umum
+KANTOR,"Tempat bekerja",1,umum
+RAPAT,"Pertemuan untuk membahas sesuatu",1,umum
+PROYEK,"Kegiatan yang direncanakan",1,umum
+LAPORAN,"Dokumen hasil kegiatan",1,umum
+DATA,"Kumpulan fakta",1,umum
+INFORMASI,"Kumpulan keterangan yang berguna",1,umum
+BERITA,"Kabar tentang peristiwa",1,umum
+KORAN,"Surat kabar",1,umum
+MAJALAH,"Terbitan berkala",1,umum
+IKLAN,"Promosi barang",1,umum
+PRODUK,"Barang yang dihasilkan",1,umum
+JASA,"Layanan yang diberikan",1,umum
+KONSUMEN,"Pemakai barang atau jasa",2,umum
+PENJUAL,"Orang yang menjual",1,umum
+PEMBELI,"Orang yang membeli",1,umum
+TRANSAKSI,"Kegiatan jual beli",2,umum
+DISKON,"Potongan harga",1,umum
+BONUS,"Tambahan hadiah",1,umum
+HADIAH,"Pemberian sebagai penghargaan",1,umum
+KADO,"Hadiah dalam bungkus",1,umum
+PESTA,"Perayaan",1,umum
+ULANGTAHUN,"Perayaan hari lahir",1,umum
+PERNIKAHAN,"Upacara menyatukan dua orang",1,umum
+KELUARGA,"Orang-orang sedarah",1,umum
+ORANGTUA,"Ayah dan ibu",1,umum
+AYAH,"Orang tua laki-laki",1,umum
+IBU,"Orang tua perempuan",1,umum
+KAKAK,"Saudara lebih tua",1,umum
+ADIK,"Saudara lebih muda",1,umum
+SAUDARA,"Orang yang seayah atau seibu",1,umum
+TEMAN,"Orang yang sering bersama",1,umum
+SAHABAT,"Teman dekat",1,umum
+TETANGGA,"Orang yang tinggal di sebelah",1,umum
+MASYARAKAT,"Kelompok orang yang hidup bersama",1,umum
+WARGA,"Anggota masyarakat",1,umum
+DESA,"Wilayah di luar kota",1,umum
+KOTA,"Wilayah padat penduduk",1,umum
+NEGARA,"Wilayah dengan pemerintahan",1,umum
+PEMERINTAH,"Lembaga yang menjalankan negara",1,umum
+PRESIDEN,"Kepala negara",1,umum
+GUBERNUR,"Kepala provinsi",1,umum
+WALIKOTA,"Kepala kota",1,umum
+CAMAT,"Pemimpin wilayah di bawah bupati",2,umum
+LURAH,"Pemimpin wilayah setingkat desa di kota",2,umum
+MENTERI,"Pembantu presiden",1,umum
+DEWAN,"Lembaga perwakilan",2,umum
+HUKUM,"Aturan yang mengikat",1,umum
+ADIL,"Sesuai dengan kebenaran",1,umum
+HAK,"Sesuatu yang pantas diterima",1,umum
+KEWAJIBAN,"Sesuatu yang harus dilakukan",1,umum
+KEBENARAN,"Hal yang sesuai kenyataan",1,umum
+KEADILAN,"Perlakuan yang seimbang",1,umum
+PERDAMAIAN,"Kondisi hidup tanpa permusuhan",2,umum
+PERANG,"Pertempuran antarnegara",1,umum
+DAMAI,"Kondisi tanpa perang",1,umum
+MERDEKA,"Bebas dari penjajahan",1,umum
+PAHLAWAN,"Orang yang berjasa bagi bangsa",1,umum
+SEJARAH,"Ilmu tentang masa lalu",1,umum
+BUDAYA,"Kebiasaan dan karya suatu masyarakat",1,umum
+TRADISI,"Kebiasaan turun-temurun",1,umum
+ADAT,"Aturan yang diwariskan",1,umum
+BAHASA,"Alat komunikasi",1,umum
+KATA,"Satuan bahasa",1,umum
+KALIMAT,"Kumpulan kata bermakna",1,umum
+HURUF,"Lambang bunyi",1,umum
+ANGKA,"Lambang bilangan",1,umum
+NAMA,"Sebutan untuk orang atau benda",1,umum
+ALAMAT,"Lokasi tempat tinggal",1,umum
+NOMOR,"Angka urut",1,umum
+TANGGAL,"Penunjuk hari dan bulan",1,umum
+WAKTU,"Sesuatu yang terus berjalan",1,umum
+DETIK,"Satuan waktu terkecil",1,umum
+MENIT,"Satuan waktu enam puluh detik",1,umum
+HARI,"Satuan waktu dua puluh empat jam",1,umum
+TAHUN,"Satuan waktu dua belas bulan",1,umum
+ABAD,"Seratus tahun",1,umum
+DEKADE,"Sepuluh tahun",2,umum
+MUSIM,"Waktu tertentu dalam setahun",1,umum
+CUACA,"Kondisi atmosfer",1,umum
+IKLIM,"Rata-rata cuaca jangka panjang",2,umum
+SUHU,"Tingkat panas benda",1,umum
+DERAJAT,"Satuan suhu",1,umum
+
+INTERNET,"Jaringan komputer global",1,umum
+WEBSITE,"Halaman yang dapat dibuka di internet",1,umum
+APLIKASI,"Program di ponsel",1,umum
+PROGRAM,"Urutan instruksi komputer",1,umum
+SISTEM,"Kumpulan komponen yang bekerja bersama",1,umum
+KEYBOARD,"Papan tombol komputer",1,umum
+LAYAR,"Bagian tampilan pada ponsel",1,umum
+MONITOR,"Layar komputer",1,umum
+PRINTER,"Alat untuk mencetak",1,umum
+SCANNER,"Alat untuk memindai",1,umum
+KABEL,"Penghantar listrik",1,umum
+TOMBOL,"Bagian yang ditekan",1,umum
+MENU,"Daftar pilihan",1,umum
+FITUR,"Fungsi pada aplikasi",1,umum
+AKUN,"Identitas pengguna",1,umum
+PASSWORD,"Kata sandi",1,umum
+EMAIL,"Surat elektronik",1,umum
+CHAT,"Obrolan daring",1,umum
+ONLINE,"Terhubung internet",1,umum
+OFFLINE,"Tidak terhubung internet",1,umum
+DOWNLOAD,"Mengunduh berkas",1,umum
+UPLOAD,"Mengunggah berkas",1,umum
+UPDATE,"Memperbarui",1,umum
+INSTAL,"Memasang aplikasi",1,umum
+HAPUS,"Menghilangkan",1,umum
+SIMPAN,"Meletakkan sesuatu agar aman",1,umum
+CARI,"Berusaha menemukan",1,umum
+KIRIM,"Mengantarkan pesan ke tujuan",1,umum
+TERIMA,"Mendapat sesuatu",1,umum
+BALAS,"Memberi jawaban",1,umum
+UNGGAH,"Memasukkan berkas ke internet",1,umum
+UNDUH,"Mengambil berkas dari internet",1,umum
+SALIN,"Membuat duplikat",1,umum
+TEMPEL,"Melekatkan",1,umum
+CETAK,"Membuat hasil di kertas",1,umum
+PINDAI,"Membaca dengan alat optik",1,umum
+KETIK,"Menulis dengan papan tombol",1,umum
+KLIK,"Menekan tombol mouse",1,umum
+GESER,"Memindahkan dengan menyentuh",1,umum
+TARIK,"Membawa ke arah diri",1,umum
+DORONG,"Membawa menjauh",1,umum
+LIPAT,"Membuat sesuatu menjadi dua bagian",1,umum
+POTONG,"Membagi dengan alat tajam",1,umum
+SAMBUNG,"Menghubungkan dua bagian",1,umum
+LEPAS,"Membuat tidak terikat",1,umum
+IKAT,"Menyatukan dengan tali",1,umum
+RUMAH,"Tempat tinggal",1,umum
+KAMAR,"Ruangan untuk tidur",1,umum
+DAPUR,"Ruangan untuk memasak",1,umum
+TAMAN,"Area hijau untuk bersantai",1,umum
+HALAMAN,"Area di depan rumah",1,umum
+GARASI,"Tempat menyimpan kendaraan",1,umum
+TERAS,"Bagian depan rumah",1,umum
+LOTENG,"Bagian atas rumah",2,umum
+GUDANG,"Tempat menyimpan barang",1,umum
+SUMUR,"Sumber air dari tanah",1,umum
+KAMARMANDI,"Ruangan untuk membersihkan diri",1,umum
+TOILET,"Ruang untuk buang air",1,umum
+KOLAM,"Genangan air buatan",1,umum
+TANGGA,"Alat untuk naik ke lantai atas",1,umum
+PAGAR,"Pembatas pekarangan",1,umum
+GERBANG,"Pintu masuk besar",1,umum
+BEL,"Alat penanda bunyi",1,umum
+LONCENG,"Alat bunyi dari logam",2,umum
+BENDERA,"Lambang negara dari kain",1,umum
+TIANG,"Tonggak penyangga",1,umum
+TEMBOK,"Dinding pembatas",1,umum
+JEMBATAN,"Penghubung dua tempat terpisah",1,umum
+TROTOAR,"Jalur pejalan kaki",2,umum
+RAMBU,"Tanda lalu lintas",1,umum
+SIMPANG,"Tempat jalan bercabang",1,umum
+LINGKARAN,"Bentuk bulat",1,umum
+PERSEGI,"Bentuk dengan empat sisi sama",1,umum
+SEGITIGA,"Bentuk dengan tiga sisi",1,umum
+KOTAK,"Bentuk persegi",1,umum
+BULAT,"Bentuk seperti bola",1,umum
+GARIS,"Coretan panjang",1,umum
+TITIK,"Bagian terkecil dari garis",1,umum
+SUDUT,"Pertemuan dua garis",1,umum
+LUAS,"Ukuran permukaan",1,umum
+VOLUME,"Ukuran isi",1,umum
+MASSA,"Jumlah materi",1,umum
+ENERGI,"Kemampuan melakukan kerja",1,umum
+GAYA,"Tarikan atau dorongan",1,umum
+GERAK,"Perpindahan posisi",1,umum
+KECEPATAN,"Jarak tempuh per satuan waktu",1,umum
+GRAVITASI,"Gaya tarik bumi",1,umum
+LISTRIK,"Energi dari muatan",1,umum
+MAGNET,"Benda penarik besi",1,umum
+CAHAYA,"Sesuatu yang membuat mata melihat",1,umum
+BUNYI,"Getaran yang didengar",1,umum
+WARNA,"Spektrum cahaya",1,umum
+BENTUK,"Rupa sesuatu",1,umum
+UKURAN,"Hasil mengukur",1,umum
+JARAK,"Ruang antara dua titik",1,umum
+ARAH,"Tujuan gerak",1,umum
+UTARA,"Arah ke atas peta",1,umum
+SELATAN,"Arah ke bawah peta",1,umum
+TIMUR,"Arah matahari terbit",1,umum
+BARAT,"Arah matahari terbenam",1,umum
+TENGAH,"Bagian pusat",1,umum
+PINGGIR,"Bagian tepi",1,umum
+ATAS,"Bagian yang lebih tinggi",1,umum
+BAWAH,"Bagian yang lebih rendah",1,umum
+DEPAN,"Bagian muka",1,umum
+BELAKANG,"Bagian punggung",1,umum
+KIRI,"Arah berlawanan dengan kanan",1,umum
+KANAN,"Arah berlawanan dengan kiri",1,umum
+DALAM,"Bagian yang tidak di luar",1,umum
+LUAR,"Bagian yang tidak di dalam",1,umum

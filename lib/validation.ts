@@ -1,0 +1,76 @@
+import { z } from "zod";
+
+export const levelSchema = z.enum(["mudah", "sedang", "sulit"], {
+  errorMap: () => ({ message: "Level tidak dikenal." }),
+});
+
+/**
+ * The user's letters. Keys are "row,col"; values are one letter. The server
+ * still sanitises this against the grid size, so the schema stays permissive.
+ */
+export const gridSchema = z.record(z.string(), z.string());
+
+export const elapsedSecondsSchema = z
+  .number({ invalid_type_error: "Waktu tidak valid." })
+  .finite()
+  .min(0)
+  .max(86_400);
+
+export const newPuzzleSchema = z.object({
+  level: levelSchema,
+});
+
+export const progressSchema = z.object({
+  cells: gridSchema.optional(),
+  elapsedSeconds: elapsedSecondsSchema.optional(),
+});
+
+export const checkSchema = z.object({
+  grid: gridSchema,
+  elapsedSeconds: elapsedSecondsSchema.optional(),
+});
+
+export const finishSchema = z.object({
+  grid: gridSchema,
+  elapsedSeconds: elapsedSecondsSchema.optional(),
+});
+
+export const hintSchema = z.object({
+  type: z.enum(["letter", "word"], {
+    errorMap: () => ({ message: "Jenis bantuan tidak valid." }),
+  }),
+  row: z.number().int().min(0).max(40),
+  col: z.number().int().min(0).max(40),
+  direction: z.enum(["across", "down"], {
+    errorMap: () => ({ message: "Arah kata tidak valid." }),
+  }),
+  elapsedSeconds: elapsedSecondsSchema.optional(),
+});
+
+export const reportSchema = z
+  .object({
+    clueId: z.number().int().positive().optional(),
+    wordId: z.number().int().positive().optional(),
+    sessionId: z.string().uuid().optional(),
+    reason: z.string().trim().max(200).optional(),
+  })
+  .refine((value) => value.clueId !== undefined || value.wordId !== undefined, {
+    message: "Petunjuk yang dilaporkan tidak dikenal.",
+  });
+
+export const profileSchema = z.object({
+  displayName: z
+    .string({ required_error: "Nama tampilan wajib diisi." })
+    .trim()
+    .min(1, "Nama tampilan minimal 1 karakter.")
+    .max(20, "Nama tampilan maksimal 20 karakter.")
+    .regex(/^[A-Za-z0-9 ]+$/, "Nama hanya boleh berisi huruf, angka, dan spasi."),
+});
+
+export const leaderboardQuerySchema = z.object({
+  period: z.enum(["daily", "weekly", "all"]).default("daily"),
+});
+
+export function firstIssue(error: z.ZodError): string {
+  return error.issues[0]?.message ?? "Data yang dikirim tidak valid.";
+}

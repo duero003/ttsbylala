@@ -1,0 +1,108 @@
+import type { Metadata, Viewport } from "next";
+import Link from "next/link";
+import { Analytics } from "@vercel/analytics/next";
+import { MobileNav, TopBar, type TopBarUser } from "@/components/TopBar";
+import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
+import { BRAND } from "@/config/game";
+import { getStore } from "@/lib/store";
+import { getAuthUser } from "@/lib/supabase/server";
+import { profileFieldsFromUser } from "@/lib/supabase/profile";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
+  title: {
+    default: `${BRAND.name} — Teka-Teki Silang Indonesia`,
+    template: `%s · ${BRAND.name}`,
+  },
+  description:
+    "Teka-teki silang bahasa Indonesia yang selalu baru. Main gratis tanpa iklan, tantangan harian, papan skor, dan statistik.",
+  applicationName: BRAND.name,
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }, { url: "/icons/icon-192.png", sizes: "192x192" }],
+    apple: "/icons/apple-touch-icon.png",
+  },
+  appleWebApp: {
+    capable: true,
+    title: BRAND.name,
+    statusBarStyle: "default",
+  },
+  openGraph: {
+    title: `${BRAND.name} — Teka-Teki Silang Indonesia`,
+    description: BRAND.tagline,
+    type: "website",
+    locale: "id_ID",
+  },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FBF7F5" },
+    { media: "(prefers-color-scheme: dark)", color: "#171011" },
+  ],
+};
+
+const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem('tts-lala:theme');document.documentElement.dataset.theme=t==='dark'?'dark':'light';}catch(e){document.documentElement.dataset.theme='light';}})();`;
+
+async function currentUser(): Promise<TopBarUser | null> {
+  const user = await getAuthUser();
+  if (!user) return null;
+  try {
+    const store = await getStore();
+    const profile = await store.getProfile(user.id);
+    if (profile) {
+      return { displayName: profile.display_name, avatarUrl: profile.avatar_url };
+    }
+  } catch {
+    // Fall through to metadata.
+  }
+  const fields = profileFieldsFromUser(user);
+  return { displayName: fields.displayName, avatarUrl: fields.avatarUrl };
+}
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const user = await currentUser();
+
+  return (
+    <html lang="id" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
+      <body>
+        <a className="skip-link" href="#main">
+          Lewati ke konten
+        </a>
+        <TopBar user={user} />
+        <main id="main">{children}</main>
+        <footer className="site-footer">
+          <div className="site-footer-inner">
+            <span>
+              © {new Date().getFullYear()} {BRAND.name}. Gratis, tanpa iklan.
+            </span>
+            <nav className="flex flex-wrap gap-x-4 gap-y-1" aria-label="Tautan kaki">
+              <Link href="/tentang" className="hover:text-[var(--primary)]">
+                Tentang
+              </Link>
+              <Link href="/privasi" className="hover:text-[var(--primary)]">
+                Privasi
+              </Link>
+              <Link href="/kontak" className="hover:text-[var(--primary)]">
+                Kontak
+              </Link>
+              <Link href="/leaderboard" className="hover:text-[var(--primary)]">
+                Leaderboard
+              </Link>
+            </nav>
+          </div>
+        </footer>
+        <MobileNav />
+        <ServiceWorkerRegister />
+        <Analytics />
+      </body>
+    </html>
+  );
+}

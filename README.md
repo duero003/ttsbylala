@@ -1,0 +1,101 @@
+# TTS LALA
+
+**TTS LALA** — Teka-teki silang bahasa Indonesia gratis tanpa iklan.
+
+## Fitur
+
+- Tiga level puzzle: Mudah (15×15), Sedang (17×17), Sulit (19×19)
+- Tantangan harian yang sama untuk semua pengguna, diperbarui pukul 00.00 WIB
+- Login Google via Supabase Auth
+- Leaderboard: harian, mingguan, sepanjang waktu
+- Statistik pribadi: skor terbaik, streak, riwayat 10 puzzle terakhir
+- Bantuan: maksimal 3 per puzzle (buka huruf, buka kata, cek jawaban)
+- Autosave & lanjutkan setelah tutup tab
+- Tema terang/gelap, PWA installable
+- Tanpa iklan, gratis untuk semua
+
+## Penggunaan
+
+### Melalui browser
+
+Buka https://tts-lala.vercel.app di ponsel atau komputer Anda. Pilih level atau buka Tantangan Harian.
+
+### Menjalankan secara lokal
+
+```bash
+git clone <repo ini>
+cd tts-lala
+npm install
+npm run dev
+```
+
+Aplikasi tersedia di http://localhost:3000.
+
+### Mengimpor kata
+
+Edit `data/words.csv`, lalu jalankan:
+
+```bash
+npm run import:words
+```
+
+Format CSV:
+
+```csv
+word,clue,difficulty,category
+BUKU,"Benda yang diaplikasi untuk membaca",1,umum
+```
+
+- `word`: huruf A-Z kapital, panjang 3-10
+- `clue`: petunjuk Indonesia, maksimal 80 karakter, tidak boleh mengandung jawaban
+- `difficulty`: 1 (umum), 2 (sedang), 3 (sulit)
+- `category`: `umum` untuk sekarang
+
+### Testing
+
+```bash
+npm run test
+```
+
+### Validasi kata
+
+```bash
+npm run words:validate
+```
+
+## Variabel lingkungan
+
+| Variabel | Deskripsi |
+|----------|-----------|
+| `NEXT_PUBLIC_SUPABASE_URL` | URL proyek Supabase |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Kunci anon Supabase |
+| `SUPABASE_SERVICE_ROLE_KEY` | Service role (hanya untuk deployment) |
+| `CONTACT_EMAIL` | Email untuk halaman kontak/privasi |
+| `NEXT_PUBLIC_SITE_URL` | URL publik (tanpa trailing slash) |
+| `IP_HASH_SALT` | Garam untuk hashing IP di laporan |
+
+## Struktur Direktori
+
+- `app/` — halaman utama, API routes, layout root
+- `components/` — React komponen konsumen  
+- `config/` — konfigurasi game (level, skor, batasan)
+- `data/` — `words.csv` kamus kata
+- `lib/` — helper utama
+  - `generator/` — generator crossword dengan seeded PRNG
+  - `puzzles/` — service sesi, evaluasi, skor
+  - `scoring/` — rumus skor, statistik, leaderboard
+  - `store/` — abstraksi penyimpanan (Supabase vs lokal)
+  - `supabase/` — klien server/klien, profil
+  - `validation.ts` — skema zod untuk input API
+- `scripts/` — utils dev (import kata, analisis, e2e tes)
+- `tests/` — unit tests (Vitest)
+
+## Skema database (PostgreSQL)
+
+Lihat `supabase/schema.sql` untuk tabel, kebijakan RLS, trigger, dan view.
+
+## Pengembangan lebih lanjut
+
+- Tambah kata: edit `data/words.csv` dan jalankan `npm run import:words`
+- Laporan kata buruk: klik ⚑ di daftar petunjuk atau kirim email ke kontak
+- Pertanyaan: tulis ke email kontak

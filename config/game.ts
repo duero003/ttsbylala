@@ -1,0 +1,154 @@
+/**
+ * All tunable game values live here so product rules can change without
+ * touching generator, scoring, or UI logic.
+ */
+
+export type Level = "mudah" | "sedang" | "sulit" | "mini7" | "mini9";
+
+export interface LevelConfig {
+  label: string;
+  size: number;
+  targetMin: number;
+  targetMax: number;
+  /** Difficulty mix d1 / d2 / d3 (sums to 1). */
+  mix: [number, number, number];
+  baseScore: number;
+  /** Minimum plausible completion time in seconds (anti-cheat clamp). */
+  minSeconds: number;
+  /** Whether this level counts for leaderboard. */
+  countsForLeaderboard?: boolean;
+  /** Relaxed quality gate for mini modes. */
+  relaxedQualityGate?: boolean;
+}
+
+export const MIN_WORD_LENGTH = 3;
+/**
+ * Open conflict (PRD 2.1): option B is the safe default.
+ * To switch to max 7, set this to 7 and change the level sizes below to
+ * 11 / 13 / 15 with targets roughly 18-24 / 22-28 / 26-34.
+ */
+export const MAX_WORD_LENGTH = 10;
+
+export const LEVELS: Record<Level, LevelConfig> = {
+  mudah: {
+    label: "Mudah",
+    size: 15,
+    targetMin: 28,
+    targetMax: 34,
+    mix: [0.8, 0.2, 0],
+    baseScore: 1000,
+    minSeconds: 60,
+  },
+  sedang: {
+    label: "Sedang",
+    size: 17,
+    targetMin: 34,
+    targetMax: 42,
+    mix: [0.3, 0.5, 0.2],
+    baseScore: 1500,
+    minSeconds: 90,
+  },
+  sulit: {
+    label: "Sulit",
+    size: 19,
+    targetMin: 40,
+    targetMax: 50,
+    mix: [0.1, 0.4, 0.5],
+    baseScore: 2000,
+    minSeconds: 120,
+  },
+  mini7: {
+    label: "Mini 7",
+    size: 7,
+    targetMin: 10,
+    targetMax: 14,
+    mix: [0.5, 0.3, 0.2],
+    baseScore: 500,
+    minSeconds: 30,
+    countsForLeaderboard: false,
+    relaxedQualityGate: true,
+  },
+  mini9: {
+    label: "Mini 9",
+    size: 9,
+    targetMin: 16,
+    targetMax: 22,
+    mix: [0.4, 0.4, 0.2],
+    baseScore: 750,
+    minSeconds: 45,
+    countsForLeaderboard: true,
+    relaxedQualityGate: true,
+  },
+};
+
+export const GENERATOR = {
+  // 40 attempts keeps the quality gate at 100/100 on the current word bank
+  // while staying well under the 2 s generation budget.
+  maxAttempts: 40,
+  /** Candidate pool multiplier relative to the level's target maximum. */
+  poolMultiplier: 6,
+  quality: {
+    /** Fraction of placed words that must cross at least two other words. */
+    minDoubleCrossRatio: 0.65,
+    /** Filled cells / total cells. */
+    minDensity: 0.35,
+  },
+  /** Relaxed quality gate for mini modes (lower standards, higher acceptance). */
+  relaxedQuality: {
+    minDoubleCrossRatio: 0.5,
+    minDensity: 0.25,
+  },
+} as const;
+
+/** Daily puzzle cap for mini modes. */
+export const MINI_SCORED_PER_DAY = 5;
+
+export const HINTS = {
+  maxPerPuzzle: 3,
+  penalties: {
+    checks: 20,
+    letters: 30,
+    words: 100,
+  },
+} as const;
+
+export const SCORING = {
+  /** Points lost per second. */
+  timeRatePerSecond: 1,
+  /** Time penalty cannot exceed this fraction of the base score. */
+  timePenaltyCapRatio: 0.6,
+  minScore: 100,
+} as const;
+
+export const AUTOSAVE_INTERVAL_MS = 5000;
+
+export const RATE_LIMITS = {
+  /** Maximum requests per IP + route in a rolling hour. */
+  newPuzzle: 30,
+  check: 120,
+  hint: 60,
+  report: 10,
+} as const;
+
+export const DAILY = {
+  level: "sedang" as Level,
+  timeZone: "Asia/Jakarta",
+} as const;
+
+export const BRAND = {
+  name: "TTS LALA",
+  tagline: "Teka-teki silang harian yang selalu baru.",
+  primary: "#800020",
+} as const;
+
+export const LEVEL_ORDER: Level[] = ["mudah", "sedang", "sulit", "mini9", "mini7"];
+
+export function isLevel(value: unknown): value is Level {
+  return (
+    value === "mudah" ||
+    value === "sedang" ||
+    value === "sulit" ||
+    value === "mini7" ||
+    value === "mini9"
+  );
+}

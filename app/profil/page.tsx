@@ -1,0 +1,206 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ProfileForm } from "@/components/ProfileForm";
+import { LEVEL_ORDER, LEVELS } from "@/config/game";
+import {
+  formatDateTime,
+  formatDuration,
+  initials,
+  levelLabel,
+} from "@/lib/client/format";
+import { getStore } from "@/lib/store";
+import { profileFieldsFromUser } from "@/lib/supabase/profile";
+import { getAuthUser } from "@/lib/supabase/server";
+import { jakartaDate } from "@/lib/time";
+
+export const metadata: Metadata = {
+  title: "Profil",
+  description: "Statistik, streak, dan riwayat puzzle TTS LALA.",
+};
+
+export const dynamic = "force-dynamic";
+
+export default async function ProfilePage() {
+  const user = await getAuthUser();
+
+  if (!user) {
+    return (
+      <div className="page-shell narrow">
+        <div className="card card-pad text-center">
+          <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[var(--primary-soft)] text-2xl">
+            👤
+          </div>
+          <h1 className="mt-4 text-2xl font-black tracking-tight">Profil dan statistik</h1>
+          <p className="muted mx-auto mt-2 max-w-md text-sm">
+            Masuk dengan Google untuk menyimpan skor, melihat streak, dan muncul di
+            leaderboard. Semua puzzle tetap bisa dimainkan sebagai tamu.
+          </p>
+          <div className="mt-5 flex flex-wrap justify-center gap-2">
+            <Link href="/masuk" className="btn btn-primary">
+              Masuk dengan Google
+            </Link>
+            <Link href="/" className="btn btn-secondary">
+              Main sebagai tamu
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const store = await getStore();
+  const [profile, stats] = await Promise.all([
+    store.getProfile(user.id),
+    store.getUserStats(user.id, jakartaDate()),
+  ]);
+  const fallback = profileFieldsFromUser(user);
+  const displayName = profile?.display_name ?? fallback.displayName;
+  const avatarUrl = profile?.avatar_url ?? fallback.avatarUrl;
+
+  return (
+    <div className="page-shell">
+      <section className="card card-pad">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex items-center gap-4">
+            {avatarUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={avatarUrl}
+                alt=""
+                className="h-16 w-16 rounded-full object-cover"
+                referrerPolicy="no-referrer"
+              />
+            ) : (
+              <span className="grid h-16 w-16 place-items-center rounded-full bg-[var(--primary-soft)] text-xl font-black text-[var(--primary)]">
+                {initials(displayName)}
+              </span>
+            )}
+            <div>
+              <h1 className="text-2xl font-black tracking-tight">{displayName}</h1>
+              <p className="muted text-sm">{user.email ?? "Akun Google"}</p>
+              <p className="muted mt-1 text-xs">
+                Total {stats.totalCompleted} puzzle selesai
+              </p>
+            </div>
+          </div>
+          <form action="/auth/signout" method="post">
+            <button type="submit" className="btn btn-secondary btn-sm">
+              Keluar
+            </button>
+          </form>
+        </div>
+
+        <ProfileForm initialName={displayName} />
+      </section>
+
+      <section className="mt-6" aria-labelledby="stats-title">
+        <div className="section-title">
+          <h2 id="stats-title">Statistik</h2>
+          <span className="muted text-sm">Diperbarui otomatis</span>
+        </div>
+        <div className="stat-grid">
+          <div className="stat-card">
+            <div className="value">{stats.totalCompleted}</div>
+            <div className="label">Puzzle selesai</div>
+          </div>
+          <div className="stat-card">
+            <div className="value">{stats.bestScore ?? "—"}</div>
+            <div className="label">Skor terbaik</div>
+          </div>
+          <div className="stat-card">
+            <div className="value">{stats.currentStreak}</div>
+            <div className="label">Streak saat ini (hari)</div>
+          </div>
+          <div className="stat-card">
+            <div className="value">{stats.longestStreak}</div>
+            <div className="label">Streak terpanjang</div>
+          </div>
+        </div>
+      </section>
+
+      <section className="mt-6" aria-labelledby="levels-title">
+        <div className="section-title">
+          <h2 id="levels-title">Per level</h2>
+        </div>
+        <div className="grid gap-3 md:grid-cols-3">
+          {LEVEL_ORDER.map((level) => {
+            const item = stats.perLevel[level];
+            return (
+              <div key={level} className="card card-pad">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-extrabold">{levelLabel(level)}</h3>
+                  <span className="badge">{LEVELS[level].size} × {LEVELS[level].size}</span>
+                </div>
+                <dl className="mt-3 space-y-1 text-sm">
+                  <div className="flex justify-between gap-2">
+                    <dt className="muted">Selesai</dt>
+                    <dd className="font-semibold">{item.completed}</dd>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <dt className="muted">Skor terbaik</dt>
+                    <dd className="font-semibold">{item.bestScore ?? "—"}</dd>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <dt className="muted">Rata-rata waktu</dt>
+                    <dd className="font-semibold">
+                      {item.averageSeconds !== null
+                        ? formatDuration(item.averageSeconds)
+                        : "—"}
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="card card-pad mt-6" aria-labelledby="history-title">
+        <div className="section-title">
+          <h2 id="history-title">Riwayat terakhir</h2>
+          <span className="badge">{stats.recent.length} terbaru</span>
+        </div>
+        {stats.recent.length === 0 ? (
+          <div className="py-8 text-center">
+            <p className="muted text-sm">Belum ada puzzle yang selesai.</p>
+            <Link href="/" className="btn btn-primary mt-4">
+              Mulai puzzle pertama
+            </Link>
+          </div>
+        ) : (
+          <div>
+            {stats.recent.map((item) => (
+              <div key={item.sessionId} className="history-row">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <strong className="text-sm">{levelLabel(item.level)}</strong>
+                    {item.isDaily ? <span className="badge badge-primary">Harian</span> : null}
+                    <span className="muted text-xs">{formatDateTime(item.completedAt)}</span>
+                  </div>
+                  <div className="muted mt-0.5 text-xs">
+                    {formatDuration(item.elapsedSeconds)} · skor {item.score}
+                  </div>
+                </div>
+                <Link
+                  href={`/selesai/${item.sessionId}`}
+                  className="text-sm font-semibold text-[var(--primary)]"
+                >
+                  Lihat
+                </Link>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <p className="muted mt-6 text-xs">
+        Data yang disimpan hanya nama, email, avatar, dan skor permainan. Tidak ada iklan
+        atau penjualan data. Lihat{" "}
+        <Link href="/privasi" className="text-[var(--primary)]">
+          kebijakan privasi
+        </Link>
+        .
+      </p>
+    </div>
+  );
+}
