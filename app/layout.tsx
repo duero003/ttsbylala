@@ -33,6 +33,20 @@ export const metadata: Metadata = {
     description: BRAND.tagline,
     type: "website",
     locale: "id_ID",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "TTS LALA — Teka-Teki Silang Indonesia",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${BRAND.name} — Teka-Teki Silang Indonesia`,
+    description: BRAND.tagline,
+    images: ["/og-image.png"],
   },
 };
 

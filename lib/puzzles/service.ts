@@ -7,6 +7,7 @@ import type { Store } from "@/lib/store/types";
 import {
   jakartaDate,
   jakartaWeekStart,
+  dailyNumber,
 } from "@/lib/time";
 import type {
   CellProgressValue,
@@ -122,6 +123,7 @@ export interface SessionPayload {
   level: Level;
   isDaily: boolean;
   dailyDate: string | null;
+  dailyNumber?: number;
   layout: PuzzleSessionRecord["layout"];
   progress: PuzzleProgress;
   hintsUsed: HintUsage;
@@ -143,6 +145,7 @@ export function safeSessionPayload(session: PuzzleSessionRecord): SessionPayload
     level: session.level,
     isDaily: session.is_daily,
     dailyDate: session.daily_date,
+    dailyNumber: session.daily_number,
     layout: session.layout,
     progress: {
       cells: session.progress.cells ?? {},
@@ -341,6 +344,7 @@ export async function getOrCreateDailySession(
   }
 
   const { puzzle } = await getDailyPuzzle(date);
+  const dailyNum = dailyNumber(date);
   return db.createSession({
     userId,
     level: puzzle.level,

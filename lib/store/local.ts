@@ -10,7 +10,7 @@ import type {
   WordRecord,
 } from "@/lib/types";
 import { buildLeaderboardRows, computeUserStats } from "@/lib/scoring/stats";
-import { jakartaDayRange, jakartaWeekRange } from "@/lib/time";
+import { jakartaDayRange, jakartaWeekRange, dailyNumber } from "@/lib/time";
 import { loadWordBankFromCsv } from "@/lib/words/load";
 import { MINI_SCORED_PER_DAY } from "@/config/game";
 import type {
@@ -144,6 +144,7 @@ export const localStore: Store = {
         seed: input.seed,
         is_daily: input.isDaily,
         daily_date: input.dailyDate,
+        daily_number: input.isDaily && input.dailyDate ? dailyNumber(input.dailyDate) : undefined,
         layout: input.layout,
         solution: input.solution,
         progress: { cells: {}, locked: [], confirmedWords: [] },

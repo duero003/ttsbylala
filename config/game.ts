@@ -103,6 +103,9 @@ export const GENERATOR = {
 /** Daily puzzle cap for mini modes. */
 export const MINI_SCORED_PER_DAY = 5;
 
+/** Launch date for daily number calculation (YYYY-MM-DD, WIB). */
+export const LAUNCH_DATE = "2026-12-05";
+
 export const HINTS = {
   maxPerPuzzle: 3,
   penalties: {

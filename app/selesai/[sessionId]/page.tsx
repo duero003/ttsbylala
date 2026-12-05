@@ -8,7 +8,7 @@ import { hintsTotal } from "@/lib/scoring";
 import { getStore } from "@/lib/store";
 import { getSessionForUser, solutionToCellMap } from "@/lib/puzzles/service";
 import { getAuthUser } from "@/lib/supabase/server";
-import { jakartaDate, jakartaWeekStart } from "@/lib/time";
+import { jakartaDate, jakartaWeekStart, dailyNumber } from "@/lib/time";
 
 export const metadata: Metadata = {
   title: "Hasil",
@@ -116,6 +116,10 @@ export default async function ResultPage({
           isDaily={session.is_daily}
           loggedIn={Boolean(user)}
           sessionId={session.id}
+          score={result?.score ?? 0}
+          elapsedSeconds={elapsed}
+          hintsUsed={session.hints_used}
+          dailyNumber={session.is_daily ? dailyNumber(session.daily_date ?? jakartaDate()) : undefined}
         />
       </section>
 

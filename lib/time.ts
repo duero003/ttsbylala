@@ -1,4 +1,5 @@
 import { DAILY } from "@/config/game";
+import { LAUNCH_DATE } from "@/config/game";
 
 const TZ = DAILY.timeZone;
 
@@ -65,4 +66,15 @@ export function isSameJakartaDay(a: string | Date, b: string | Date): boolean {
 
 export function previousDate(dateStr: string): string {
   return addDays(dateStr, -1);
+}
+
+/**
+ * Daily puzzle number: days since LAUNCH_DATE (WIB) + 1.
+ * e.g., LAUNCH_DATE = "2026-12-05" → 2026-12-05 is #1.
+ */
+export function dailyNumber(dateStr: string = jakartaDate()): number {
+  const launch = new Date(`${LAUNCH_DATE}T00:00:00+07:00`);
+  const target = new Date(`${dateStr}T00:00:00+07:00`);
+  const diff = Math.floor((target.getTime() - launch.getTime()) / 86_400_000);
+  return Math.max(1, diff + 1);
 }

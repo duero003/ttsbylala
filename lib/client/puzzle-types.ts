@@ -37,6 +37,7 @@ export interface ClientSession {
   level: Level;
   isDaily: boolean;
   dailyDate: string | null;
+  dailyNumber?: number;
   layout: ClientLayout;
   progress: ClientProgress;
   hintsUsed: ClientHints;

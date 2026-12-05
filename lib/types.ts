@@ -100,6 +100,7 @@ export interface PuzzleSessionRecord {
   seed: string;
   is_daily: boolean;
   daily_date: string | null;
+  daily_number?: number;
   layout: SafeLayout;
   solution: Solution;
   progress: PuzzleProgress;
