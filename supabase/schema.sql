@@ -96,6 +96,7 @@ create table if not exists public.puzzle_sessions (
   seed text not null,
   is_daily boolean not null default false,
   daily_date date,
+  daily_number integer,
   layout jsonb not null,
   solution jsonb not null,
   progress jsonb not null default '{"cells":{},"locked":[],"confirmedWords":[]}'::jsonb,
@@ -182,7 +183,8 @@ create or replace view public.leaderboard_entries as
     s.daily_date,
     s.completed_at
   from public.scores s
-  join public.profiles p on p.id = s.user_id;
+  join public.profiles p on p.id = s.user_id
+  where s.counts_for_leaderboard = true;
 
 grant select on public.leaderboard_entries to anon, authenticated;
 
