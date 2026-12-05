@@ -580,14 +580,27 @@ textarea {
   cursor: default;
 }
 
-/* Pencil mode styling */
-.crossword-cell.pencil .letter {
-  opacity: 0.4;
-  font-weight: 400;
+/* Pencil mode styling (PRD 18.4) */
+.crossword-cell .letter.pencil {
+  opacity: 0.55;
+  font-style: italic;
+  font-weight: 600;
 }
 
-.crossword-cell.ink .letter {
+.crossword-cell .letter.ink {
   font-weight: 800;
+}
+
+/* Shake when pencil tries to overwrite ink */
+@keyframes cell-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-2px); }
+  40% { transform: translateX(2px); }
+  60% { transform: translateX(-2px); }
+  80% { transform: translateX(2px); }
+}
+.crossword-cell.shake {
+  animation: cell-shake 240ms ease;
 }
 
 .cell-input {

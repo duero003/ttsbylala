@@ -11,6 +11,7 @@ import {
   getSessionForUser,
   mergeProgressWithLocked,
   sanitizeGrid,
+  countSkippedPencil,
 } from "@/lib/puzzles/service";
 import { canUseHint, hintsTotal } from "@/lib/scoring";
 import { getStore } from "@/lib/store";
@@ -47,6 +48,7 @@ export async function POST(
   const sanitized = sanitizeGrid(parsed.data.grid, session.layout.size);
   if (sanitized.error) return jsonError(sanitized.error, 400);
 
+  const skippedPencil = countSkippedPencil(session);
   const cells = mergeProgressWithLocked(session.progress, sanitized.cells);
   const evaluation = evaluateGrid(session, cells);
   const hints = { ...session.hints_used, checks: session.hints_used.checks + 1 };
@@ -73,6 +75,7 @@ export async function POST(
   const response = jsonOk({
     wrongCells: evaluation.wrongCells,
     emptyCells: evaluation.emptyCells,
+    skippedPencil,
     correctWords: evaluation.correctWords,
     complete: evaluation.correct,
     hintsRemaining: Math.max(0, HINTS.maxPerPuzzle - hintsTotal(hints)),

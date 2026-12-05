@@ -8,9 +8,6 @@ import {
   jakartaDate,
   jakartaWeekStart,
 } from "@/lib/time";
-import {
-  normalizeCell,
-} from "@/lib/types";
 import type {
   CellProgressValue,
   FullEntry,
@@ -22,7 +19,103 @@ import type {
   Solution,
 } from "@/lib/types";
 
+export function normalizeCell(value: CellProgressValue | undefined): string | undefined {
+  if (typeof value === "string") return value || undefined;
+  return value?.letter || undefined;
+}
+
 export const CELL_KEY = /^\d{1,2},\d{1,2}$/;
+
+export function isPencilCell(value: CellProgressValue | undefined): boolean {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    value.pencil === true &&
+    typeof value.letter === "string" &&
+    value.letter.length > 0
+  );
+}
+
+/**
+ * Validates autosaved cells that may hold ink strings or { letter, pencil }
+ * objects. Ink values are stored as plain strings (legacy shape), pencil
+ * values as { letter, pencil: true }.
+ */
+export function sanitizeProgressCells(
+  raw: unknown,
+  size: number,
+): { cells: Record<string, CellProgressValue>; error?: string } {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return { cells: {}, error: "Format jawaban tidak valid." };
+  }
+  const cells: Record<string, CellProgressValue> = {};
+  let count = 0;
+  for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+    count++;
+    if (count > size * size) return { cells: {}, error: "Jawaban melebihi ukuran papan." };
+    if (!CELL_KEY.test(key)) return { cells: {}, error: "Posisi kotak tidak valid." };
+    const [row, col] = key.split(",").map(Number);
+    if (row < 0 || row >= size || col < 0 || col >= size) {
+      return { cells: {}, error: "Posisi kotak di luar papan." };
+    }
+
+    if (typeof value === "string") {
+      const letter = value.trim().toUpperCase();
+      if (letter === "") continue;
+      if (!/^[A-Z]$/.test(letter)) return { cells: {}, error: "Isi kotak harus satu huruf A-Z." };
+      cells[key] = letter;
+      continue;
+    }
+
+    if (!value || typeof value !== "object") {
+      return { cells: {}, error: "Isi kotak harus huruf." };
+    }
+    const rawLetter = (value as { letter?: unknown }).letter;
+    const pencil = Boolean((value as { pencil?: unknown }).pencil);
+    if (typeof rawLetter !== "string") {
+      return { cells: {}, error: "Isi kotak harus huruf." };
+    }
+    const letter = rawLetter.trim().toUpperCase();
+    if (letter === "") continue;
+    if (!/^[A-Z]$/.test(letter)) return { cells: {}, error: "Isi kotak harus satu huruf A-Z." };
+    cells[key] = pencil ? { letter, pencil: true } : letter;
+  }
+  return { cells };
+}
+
+/** Number of pencil notes that are not reveal-locked (used by Cek). */
+export function countSkippedPencil(session: PuzzleSessionRecord): number {
+  const locked = new Set(session.progress.locked ?? []);
+  return Object.entries(session.progress.cells ?? {}).filter(
+    ([key, value]) => !locked.has(key) && isPencilCell(value),
+  ).length;
+}
+
+export function sanitizeGrid(
+  raw: unknown,
+  size: number,
+): { cells: Record<string, string>; error?: string } {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return { cells: {}, error: "Format jawaban tidak valid." };
+  }
+  const cells: Record<string, string> = {};
+  let count = 0;
+  for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+    count++;
+    if (count > size * size) return { cells: {}, error: "Jawaban melebihi ukuran papan." };
+    if (!CELL_KEY.test(key)) return { cells: {}, error: "Posisi kotak tidak valid." };
+    const [row, col] = key.split(",").map(Number);
+    if (row < 0 || row >= size || col < 0 || col >= size) {
+      return { cells: {}, error: "Posisi kotak di luar papan." };
+    }
+    if (typeof value !== "string") return { cells: {}, error: "Isi kotak harus huruf." };
+    const letter = value.trim().toUpperCase();
+    if (letter === "") continue;
+    if (!/^[A-Z]$/.test(letter)) return { cells: {}, error: "Isi kotak harus satu huruf A-Z." };
+    cells[key] = letter;
+  }
+  return { cells };
+}
 
 export interface SessionPayload {
   sessionId: string;
@@ -97,37 +190,11 @@ export function entryCellKeys(entry: Pick<FullEntry, "row" | "col" | "direction"
   return keys;
 }
 
-export function sanitizeGrid(
-  raw: unknown,
-  size: number,
-): { cells: Record<string, string>; error?: string } {
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
-    return { cells: {}, error: "Format jawaban tidak valid." };
-  }
-  const cells: Record<string, string> = {};
-  let count = 0;
-  for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
-    count++;
-    if (count > size * size) return { cells: {}, error: "Jawaban melebihi ukuran papan." };
-    if (!CELL_KEY.test(key)) return { cells: {}, error: "Posisi kotak tidak valid." };
-    const [row, col] = key.split(",").map(Number);
-    if (row < 0 || row >= size || col < 0 || col >= size) {
-      return { cells: {}, error: "Posisi kotak di luar papan." };
-    }
-    if (typeof value !== "string") return { cells: {}, error: "Isi kotak harus huruf." };
-    const letter = value.trim().toUpperCase();
-    if (letter === "") continue;
-    if (!/^[A-Z]$/.test(letter)) return { cells: {}, error: "Isi kotak harus satu huruf A-Z." };
-    cells[key] = letter;
-  }
-  return { cells };
-}
-
 export function mergeProgressWithLocked(
   existing: PuzzleProgress,
-  incoming: Record<string, string>,
-): Record<string, string> {
-  const merged: Record<string, string> = { ...incoming };
+  incoming: Record<string, CellProgressValue>,
+): Record<string, CellProgressValue> {
+  const merged: Record<string, CellProgressValue> = { ...incoming };
   for (const key of existing.locked ?? []) {
     const letter = normalizeCell(existing.cells[key]);
     if (letter) merged[key] = letter;
@@ -147,7 +214,10 @@ export function entryKey(entry: Pick<FullEntry, "number" | "direction">): string
   return `${entry.number}:${entry.direction}`;
 }
 
-export function evaluateGrid(session: PuzzleSessionRecord, cells: Record<string, string>): GridEvaluation {
+export function evaluateGrid(
+  session: PuzzleSessionRecord,
+  cells: Record<string, CellProgressValue>,
+): GridEvaluation {
   const wrongCells: Array<{ row: number; col: number }> = [];
   let emptyCells = 0;
   const solution = session.solution;
@@ -155,7 +225,7 @@ export function evaluateGrid(session: PuzzleSessionRecord, cells: Record<string,
   solution.grid.forEach((row, r) => {
     row.forEach((letter, c) => {
       if (!letter) return;
-      const value = cells[`${r},${c}`];
+      const value = normalizeCell(cells[`${r},${c}`]);
       if (!value) {
         emptyCells++;
       } else if (value !== letter) {
@@ -169,7 +239,7 @@ export function evaluateGrid(session: PuzzleSessionRecord, cells: Record<string,
     const keys = entryCellKeys(entry);
     const isCorrect = keys.every((key) => {
       const [r, c] = key.split(",").map(Number);
-      return cells[key] === solution.grid[r][c];
+      return normalizeCell(cells[key]) === solution.grid[r][c];
     });
     if (isCorrect) fullyCorrect.add(entryKey(entry));
   }
@@ -326,7 +396,7 @@ export interface FinishResult {
 
 export async function finishSession(
   session: PuzzleSessionRecord,
-  cells: Record<string, string>,
+  cells: Record<string, CellProgressValue>,
   authUserId: string | null,
   db?: Store,
 ): Promise<FinishResult> {
@@ -496,7 +566,7 @@ export function revealHint(
     const [r, c] = key.split(",").map(Number);
     const letter = session.solution.grid[r]?.[c];
     if (letter) {
-      cells[key] = letter;
+      cells[key] = { letter, pencil: false };
       locked.add(key);
     }
   }
@@ -506,7 +576,7 @@ export function revealHint(
   } else {
     const allCorrect = keys.every((key) => {
       const [r, c] = key.split(",").map(Number);
-      return cells[key] === session.solution.grid[r]?.[c];
+      return normalizeCell(cells[key]) === session.solution.grid[r]?.[c];
     });
     if (allCorrect) confirmed.add(entryKey(entry));
   }

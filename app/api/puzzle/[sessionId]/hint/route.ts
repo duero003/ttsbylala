@@ -10,6 +10,7 @@ import {
   applyHint,
   entryCellKeys,
   getSessionForUser,
+  normalizeCell,
   revealHint,
 } from "@/lib/puzzles/service";
 import { hintsTotal } from "@/lib/scoring";
@@ -54,11 +55,11 @@ export async function POST(
   }
   const alreadyCorrect =
     type === "letter"
-      ? session.progress.cells[`${row},${col}`] ===
+      ? normalizeCell(session.progress.cells[`${row},${col}`]) ===
         session.solution.grid[row]?.[col]
       : keys.every((key) => {
           const [r, c] = key.split(",").map(Number);
-          return session.progress.cells[key] === session.solution.grid[r]?.[c];
+          return normalizeCell(session.progress.cells[key]) === session.solution.grid[r]?.[c];
         });
   if (alreadyCorrect) {
     return jsonError("Jawaban bagian ini sudah benar.", 409);

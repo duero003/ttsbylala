@@ -20,7 +20,7 @@ import type {
 import { clearLastSession, saveLastSession } from "@/lib/client/session-storage";
 import { HINTS } from "@/config/game";
 
-type ModalName = "clues" | "hints" | "clear" | "giveup" | "report" | null;
+type ModalName = "clues" | "hints" | "clear" | "giveup" | "report" | "ink" | null;
 type ToastKind = "info" | "success" | "error";
 
 interface Toast {
@@ -32,6 +32,7 @@ interface Toast {
 interface CheckResponse {
   wrongCells?: Array<{ row: number; col: number }>;
   emptyCells?: number;
+  skippedPencil?: number;
   correctWords?: string[];
   complete?: boolean;
   hintsRemaining?: number;
@@ -83,9 +84,10 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
     col: firstEntry?.col ?? 0,
     direction: (firstEntry?.direction ?? "across") as Direction,
   });
-  const [cells, setCells] = useState<Record<string, string>>(
-    initial.progress.cells ?? {},
-  );
+  const [ink, setInk] = useState<Record<string, string>>({});
+  const [pencil, setPencil] = useState<Record<string, string>>({});
+  const [pencilMode, setPencilMode] = useState(false);
+  const [shakeKey, setShakeKey] = useState<string | null>(null);
   const [locked, setLocked] = useState<Set<string>>(
     new Set(initial.progress.locked ?? []),
   );
@@ -94,7 +96,7 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
   );
   const [elapsed, setElapsed] = useState(initial.progress.elapsedSeconds ?? 0);
   const [hintsRemaining, setHintsRemaining] = useState(initial.hintsRemaining);
-  const [history, setHistory] = useState<Record<string, string>[]>([]);
+  const [history, setHistory] = useState<{ ink: Record<string, string>; pencil: Record<string, string> }[]>([]);
   const [wrongCells, setWrongCells] = useState<Set<string>>(new Set());
   const [modal, setModal] = useState<ModalName>(null);
   const [clueTab, setClueTab] = useState<Direction>(active.direction);
@@ -112,7 +114,9 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
   const gridRef = useRef<HTMLDivElement | null>(null);
   const toastTimer = useRef<number | null>(null);
   const wrongTimer = useRef<number | null>(null);
-  const cellsRef = useRef(cells);
+  const shakeTimer = useRef<number | null>(null);
+  const inkRef = useRef(ink);
+  const pencilRef = useRef(pencil);
   const elapsedRef = useRef(elapsed);
   const dirtyRef = useRef(false);
   const lastSavedElapsedRef = useRef(initial.progress.elapsedSeconds ?? 0);
@@ -120,8 +124,12 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
   const keyHandlerRef = useRef<(key: string, shift: boolean) => boolean>(() => false);
 
   useEffect(() => {
-    cellsRef.current = cells;
-  }, [cells]);
+    inkRef.current = ink;
+  }, [ink]);
+
+  useEffect(() => {
+    pencilRef.current = pencil;
+  }, [pencil]);
 
   useEffect(() => {
     elapsedRef.current = elapsed;
@@ -144,6 +152,7 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
     () => () => {
       if (toastTimer.current) window.clearTimeout(toastTimer.current);
       if (wrongTimer.current) window.clearTimeout(wrongTimer.current);
+      if (shakeTimer.current) window.clearTimeout(shakeTimer.current);
     },
     [],
   );
@@ -188,7 +197,9 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
     return set;
   }, [confirmed, layout.entries]);
 
-  const filledCount = playableKeys.filter((key) => Boolean(cells[key])).length;
+  const filledInk = playableKeys.filter((key) => Boolean(ink[key])).length;
+  const filledPencil = playableKeys.filter((key) => Boolean(pencil[key])).length;
+  const filledCount = filledInk + filledPencil;
   const allFilled = playableKeys.length > 0 && filledCount === playableKeys.length;
 
   const focusInput = useCallback(() => {
@@ -203,8 +214,8 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
     wrongTimer.current = window.setTimeout(() => setWrongCells(new Set()), 2200);
   }, []);
 
-  const pushHistory = useCallback((snapshot: Record<string, string>) => {
-    setHistory((current) => [...current.slice(-59), snapshot]);
+  const pushHistory = useCallback((inkSnapshot: Record<string, string>, pencilSnapshot: Record<string, string>) => {
+    setHistory((current) => [...current.slice(-59), { ink: inkSnapshot, pencil: pencilSnapshot }]);
   }, []);
 
   const selectCell = useCallback(
@@ -268,6 +279,12 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
     [locked, selectKey],
   );
 
+  const shakeCell = useCallback((key: string) => {
+    setShakeKey(key);
+    if (shakeTimer.current) window.clearTimeout(shakeTimer.current);
+    shakeTimer.current = window.setTimeout(() => setShakeKey(null), 240);
+  }, []);
+
   const typeLetter = useCallback(
     (letter: string) => {
       if (!activeEntry) return;
@@ -276,33 +293,66 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
         advanceWithinWord(activeEntry, key);
         return;
       }
-      if (cells[key] === letter) {
+      const hasInk = Boolean(ink[key]);
+      const hasPencil = Boolean(pencil[key]);
+      const currentLetter = hasInk ? ink[key] : hasPencil ? pencil[key] : "";
+      if (currentLetter === letter) {
         advanceWithinWord(activeEntry, key);
         return;
       }
-      pushHistory(cells);
-      const nextCells = { ...cells, [key]: letter };
-      setCells(nextCells);
-      dirtyRef.current = true;
-      setWrongCells((current) => {
-        if (!current.has(key)) return current;
-        const next = new Set(current);
-        next.delete(key);
-        return next;
-      });
-      advanceWithinWord(activeEntry, key);
+
+      if (pencilMode) {
+        if (hasInk) {
+          shakeCell(key);
+          return;
+        }
+        pushHistory(ink, pencil);
+        setPencil((prev) => ({ ...prev, [key]: letter }));
+        dirtyRef.current = true;
+        advanceWithinWord(activeEntry, key);
+      } else {
+        if (hasPencil) {
+          pushHistory(ink, pencil);
+        } else if (hasInk) {
+          pushHistory(ink, pencil);
+        }
+        setInk((prev) => ({ ...prev, [key]: letter }));
+        setPencil((prev) => {
+          const next = { ...prev };
+          delete next[key];
+          return next;
+        });
+        dirtyRef.current = true;
+        setWrongCells((current) => {
+          if (!current.has(key)) return current;
+          const next = new Set(current);
+          next.delete(key);
+          return next;
+        });
+        advanceWithinWord(activeEntry, key);
+      }
     },
-    [active.col, active.row, activeEntry, advanceWithinWord, cells, locked, pushHistory],
+    [activeEntry, advanceWithinWord, locked, pushHistory, pencilMode, shakeCell],
   );
 
   const backspace = useCallback(() => {
     if (!activeEntry) return;
     const key = cellKey(active.row, active.col);
-    if (cells[key] && !locked.has(key)) {
-      pushHistory(cells);
-      const next = { ...cells };
-      delete next[key];
-      setCells(next);
+    const hasInk = Boolean(ink[key]);
+    const hasPencil = Boolean(pencil[key]);
+    if (hasInk || hasPencil) {
+      if (locked.has(key)) return;
+      pushHistory(ink, pencil);
+      setInk((prev) => {
+        const next = { ...prev };
+        delete next[key];
+        return next;
+      });
+      setPencil((prev) => {
+        const next = { ...prev };
+        delete next[key];
+        return next;
+      });
       dirtyRef.current = true;
       setWrongCells(new Set());
       return;
@@ -313,17 +363,24 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
       const previous = keys[i];
       if (locked.has(previous)) continue;
       selectKey(previous, activeEntry.direction);
-      if (cells[previous]) {
-        pushHistory(cells);
-        const next = { ...cells };
-        delete next[previous];
-        setCells(next);
+      if (ink[previous] || pencil[previous]) {
+        pushHistory(ink, pencil);
+        setInk((prev) => {
+          const next = { ...prev };
+          delete next[previous];
+          return next;
+        });
+        setPencil((prev) => {
+          const next = { ...prev };
+          delete next[previous];
+          return next;
+        });
         dirtyRef.current = true;
         setWrongCells(new Set());
       }
       return;
     }
-  }, [active.col, active.row, activeEntry, cells, locked, pushHistory, selectKey]);
+  }, [activeEntry, inkRef, pencilRef, locked, pushHistory, selectKey]);
 
   const moveSpatially = useCallback(
     (rowDelta: number, colDelta: number) => {
@@ -414,6 +471,13 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
         moveSpatially(1, 0);
         return true;
       }
+      if (key === "p" || key === "P") {
+        if (shift) {
+          setPencilMode((v) => !v);
+          return true;
+        }
+        // letter P handled below
+      }
       if (/^[a-zA-Z]$/.test(key)) {
         typeLetter(key.toUpperCase());
         return true;
@@ -467,7 +531,10 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
     async (beacon = false) => {
       if (finishedRef.current) return;
       const payload = {
-        cells: cellsRef.current,
+        cells: {
+          ...Object.fromEntries(Object.entries(inkRef.current).map(([k, v]) => [k, { letter: v, pencil: false }])),
+          ...Object.fromEntries(Object.entries(pencilRef.current).map(([k, v]) => [k, { letter: v, pencil: true }])),
+        },
         elapsedSeconds: elapsedRef.current,
       };
       if (beacon && typeof navigator !== "undefined" && navigator.sendBeacon) {
@@ -479,7 +546,7 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
           dirtyRef.current = false;
           lastSavedElapsedRef.current = elapsedRef.current;
         } catch {
-          // Ignore beacon failures; the next save will retry.
+          // Ignore beacon failures.
         }
         return;
       }
@@ -540,11 +607,12 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
     }
     setFinishing(true);
     try {
+      const mergedGrid: Record<string, string> = { ...ink, ...pencil };
       const data = await apiFetch<FinishResponse>(
         `/api/puzzle/${sessionId}/finish`,
         {
           method: "POST",
-          json: { grid: cells, elapsedSeconds: elapsedRef.current },
+          json: { grid: mergedGrid, elapsedSeconds: elapsedRef.current },
         },
       );
       if (data.correct) {
@@ -577,12 +645,12 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
         `/api/puzzle/${sessionId}/check`,
         {
           method: "POST",
-          json: { grid: cells, elapsedSeconds: elapsedRef.current },
+          json: { grid: ink, elapsedSeconds: elapsedRef.current },
         },
       );
       setConfirmed((current) => {
         const next = new Set(current);
-        for (const key of data.correctWords ?? []) next.add(key);
+        for (const number of data.correctWords ?? []) next.add(number);
         return next;
       });
       if (typeof data.hintsRemaining === "number") setHintsRemaining(data.hintsRemaining);
@@ -590,6 +658,9 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
         showToast("Semua benar! Menyelesaikan puzzle…", "success");
         await doFinish(true);
         return;
+      }
+      if ((data.skippedPencil ?? 0) > 0) {
+        showToast(`${data.skippedPencil} kotak pensil dilewati.`, "info");
       }
       flashWrong((data.wrongCells ?? []).map((cell) => cellKey(cell.row, cell.col)));
       if ((data.wrongCells?.length ?? 0) > 0) {
@@ -624,7 +695,8 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
           elapsedSeconds: elapsedRef.current,
         },
       });
-      setCells((current) => ({ ...current, ...data.revealedCells }));
+      // Hint returns ink letters
+      setInk((current) => ({ ...current, ...data.revealedCells }));
       setLocked(new Set(data.locked));
       setConfirmed(new Set(data.confirmedWords));
       setHintsRemaining(data.hintsRemaining);
@@ -655,24 +727,17 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
     }
     const previous = history[history.length - 1];
     setHistory((current) => current.slice(0, -1));
-    const restored: Record<string, string> = { ...previous };
-    for (const key of locked) {
-      if (cells[key]) restored[key] = cells[key];
-      else delete restored[key];
-    }
-    setCells(restored);
+    setInk(previous.ink);
+    setPencil(previous.pencil);
     setWrongCells(new Set());
     dirtyRef.current = true;
     showToast("Langkah terakhir dibatalkan.", "info");
   }
 
   function clearAll() {
-    pushHistory(cells);
-    const next: Record<string, string> = {};
-    for (const key of locked) {
-      if (cells[key]) next[key] = cells[key];
-    }
-    setCells(next);
+    pushHistory(ink, pencil);
+    setInk({});
+    setPencil({});
     setWrongCells(new Set());
     setModal(null);
     dirtyRef.current = true;
@@ -717,6 +782,45 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
     setReportEntry(entry);
     setReportReason("");
     setModal("report");
+  }
+
+  function openInkSheet() {
+    const wordPencilKeys = activeWordKeys.filter((key) => pencil[key]);
+    if (wordPencilKeys.length === 0) {
+      showToast("Tidak ada huruf pensil di kata ini.", "info");
+      return;
+    }
+    setModal("ink");
+  }
+
+  function inkCurrentWord() {
+    const wordPencilKeys = activeWordKeys.filter((key) => pencil[key]);
+    if (wordPencilKeys.length === 0) return;
+    pushHistory(ink, pencil);
+    setInk((prev) => {
+      const next = { ...prev };
+      for (const key of wordPencilKeys) next[key] = pencil[key];
+      return next;
+    });
+    setPencil((prev) => {
+      const next = { ...prev };
+      for (const key of wordPencilKeys) delete next[key];
+      return next;
+    });
+    dirtyRef.current = true;
+    setModal(null);
+    showToast("Huruf pensil di kata ini jadi tinta.", "success");
+  }
+
+  function inkWholeGrid() {
+    const allPencilKeys = Object.keys(pencil);
+    if (allPencilKeys.length === 0) return;
+    pushHistory(ink, pencil);
+    setInk((prev) => ({ ...prev, ...pencil }));
+    setPencil({});
+    dirtyRef.current = true;
+    setModal(null);
+    showToast("Semua huruf pensil jadi tinta.", "success");
   }
 
   useEffect(() => {
@@ -784,19 +888,18 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-sm">
             <span className="muted">
               {filledCount} dari {playableKeys.length} kotak terisi
+              {filledPencil > 0 ? <span className="muted ml-1">(+{filledPencil} pensil)</span> : null}
             </span>
             <span className="badge">
               Bantuan {hintsRemaining}/{HINTS.maxPerPuzzle}
             </span>
           </div>
-          <div
-            className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-2)]"
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-2)]"
             role="progressbar"
             aria-valuemin={0}
             aria-valuemax={playableKeys.length}
             aria-valuenow={filledCount}
-            aria-label="Kemajuan puzzle"
-          >
+            aria-label="Kemajuan puzzle">
             <div
               className="h-full rounded-full bg-[var(--primary)] transition-[width] duration-300"
               style={{
@@ -831,14 +934,13 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
                   const isConfirmed = confirmedCells.has(key);
                   const isLocked = locked.has(key);
                   const map = entriesByCell.get(key);
-                  const labelEntry =
-                    map?.[activeDirection] ?? map?.across ?? map?.down;
+                  const labelEntry = map?.[activeDirection] ?? map?.across ?? map?.down;
                   const label = [
                     `Baris ${r + 1}, kolom ${c + 1}`,
                     labelEntry
                       ? `nomor ${labelEntry.number} ${directionLabel(labelEntry.direction).toLowerCase()}`
                       : "",
-                    cells[key] ? `huruf ${cells[key]}` : "kosong",
+                    ink[key] ? `huruf ${ink[key]}` : pencil[key] ? `pensil ${pencil[key]}` : "kosong",
                     isLocked ? "terkunci" : "",
                   ]
                     .filter(Boolean)
@@ -856,6 +958,8 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
                         isConfirmed ? "confirmed" : "",
                         isWrong ? "wrong" : "",
                         isLocked ? "locked" : "",
+                        pencil[key] && !ink[key] ? "pencil" : "",
+                        shakeKey === key ? "shake" : "",
                       ]
                         .filter(Boolean)
                         .join(" ")}
@@ -868,7 +972,9 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
                       }}
                     >
                       {cell.number ? <span className="cell-number">{cell.number}</span> : null}
-                      <span className="letter">{cells[key] ?? ""}</span>
+                      <span className={ink[key] ? "letter ink" : pencil[key] ? "letter pencil" : "letter"}>
+                        {ink[key] ?? pencil[key] ?? ""}
+                      </span>
                     </button>
                   );
                 }),
@@ -895,16 +1001,14 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
           </button>
 
           <div className="play-actions">
-            {allFilled ? (
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => doFinish(false)}
-                disabled={finishing}
-              >
-                {finishing ? "Menyelesaikan…" : "Selesai"}
-              </button>
-            ) : null}
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => doFinish(false)}
+              disabled={finishing}
+            >
+              {finishing ? "Menyelesaikan…" : "Selesai"}
+            </button>
             <button
               type="button"
               className="btn btn-secondary"
@@ -940,6 +1044,15 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
               onClick={() => setModal("clear")}
             >
               Hapus
+            </button>
+            <button
+              type="button"
+              className="btn btn-soft"
+              onClick={openInkSheet}
+              disabled={!activeEntry || activeWordKeys.filter((k) => pencil[k]).length === 0}
+              title="Jadikan tinta"
+            >
+              ✎ Tinta
             </button>
             <button
               type="button"
@@ -1085,6 +1198,29 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
         </Sheet>
       ) : null}
 
+      {modal === "ink" && activeEntry ? (
+        <Sheet title="Jadikan tinta" onClose={() => setModal(null)}>
+          <p className="muted text-sm">
+            Pilih aksi untuk huruf pensil di kata ini.
+          </p>
+          <div className="mt-5 flex gap-2">
+            <button type="button" className="btn btn-secondary flex-1" onClick={() => setModal(null)}>
+              Batal
+            </button>
+            <button type="button" className="btn btn-primary flex-1" onClick={inkCurrentWord}>
+              Kata ini saja
+            </button>
+            <button
+              type="button"
+              className="btn btn-danger flex-1"
+              onClick={inkWholeGrid}
+            >
+              Seluruh papan (konfirmasi)
+            </button>
+          </div>
+        </Sheet>
+      ) : null}
+
       {modal === "report" && reportEntry ? (
         <Sheet title="Laporkan petunjuk" onClose={() => setModal(null)}>
           <p className="muted text-sm">
@@ -1152,9 +1288,7 @@ function ClueList({
         return (
           <div
             key={`${entry.number}-${entry.direction}`}
-            className={`clue-item ${isActive ? "active" : ""} ${
-              isConfirmed ? "confirmed" : ""
-            }`}
+            className={`clue-item ${isActive ? "active" : ""} ${isConfirmed ? "confirmed" : ""}`}
           >
             <button
               type="button"

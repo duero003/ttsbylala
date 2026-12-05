@@ -25,7 +25,7 @@ export interface ClientHints {
 }
 
 export interface ClientProgress {
-  cells: Record<string, string>;
+  cells: Record<string, string | { letter: string; pencil: boolean }>;
   locked: string[];
   confirmedWords: string[];
   elapsedSeconds?: number;

@@ -2,7 +2,7 @@ import { jsonError, jsonOk, readJson } from "@/lib/api";
 import {
   getSessionForUser,
   mergeProgressWithLocked,
-  sanitizeGrid,
+  sanitizeProgressCells,
 } from "@/lib/puzzles/service";
 import { getStore } from "@/lib/store";
 import { getAuthUser } from "@/lib/supabase/server";
@@ -27,7 +27,7 @@ export async function POST(
 
   let cells = session.progress.cells;
   if (parsed.data.cells) {
-    const sanitized = sanitizeGrid(parsed.data.cells, session.layout.size);
+    const sanitized = sanitizeProgressCells(parsed.data.cells, session.layout.size);
     if (sanitized.error) return jsonError(sanitized.error, 400);
     cells = mergeProgressWithLocked(session.progress, sanitized.cells);
   }

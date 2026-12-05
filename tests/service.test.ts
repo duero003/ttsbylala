@@ -11,6 +11,7 @@ import {
   getOrCreateDailySession,
   getSessionForUser,
   giveUpSession,
+  normalizeCell,
   revealHint,
   safeSessionPayload,
   solutionToCellMap,
@@ -95,13 +96,13 @@ describe("puzzle service", () => {
     expect(result.outcome).toBeDefined();
     const outcome = result.outcome!;
     const key = `${entry.row},${entry.col}`;
-    expect(outcome.cells[key]).toBe(entry.word[0]);
+    expect(normalizeCell(outcome.cells[key])).toBe(entry.word[0]);
     expect(outcome.locked).toContain(key);
     expect(outcome.hintsRemaining).toBe(2);
 
     const next = applyHint(session, outcome, "letter");
     expect(next.hints_used.letters).toBe(1);
-    expect(next.progress.cells[key]).toBe(entry.word[0]);
+    expect(normalizeCell(next.progress.cells[key])).toBe(entry.word[0]);
   });
 
   it("reveals a whole word hint and marks it confirmed", async () => {

@@ -10,6 +10,20 @@ export const levelSchema = z.enum(["mudah", "sedang", "sulit"], {
  */
 export const gridSchema = z.record(z.string(), z.string());
 
+/**
+ * Pencil-mode cell: { letter, pencil }. Legacy ink values are plain strings,
+ * so the autosave accepts both shapes (PRD 18.4 / 18.5).
+ */
+export const progressCellSchema = z.union([
+  z.string(),
+  z.object({
+    letter: z.string(),
+    pencil: z.boolean().optional(),
+  }),
+]);
+
+export const progressCellsSchema = z.record(z.string(), progressCellSchema);
+
 export const elapsedSecondsSchema = z
   .number({ invalid_type_error: "Waktu tidak valid." })
   .finite()
@@ -21,7 +35,7 @@ export const newPuzzleSchema = z.object({
 });
 
 export const progressSchema = z.object({
-  cells: gridSchema.optional(),
+  cells: progressCellsSchema.optional(),
   elapsedSeconds: elapsedSecondsSchema.optional(),
 });
 
