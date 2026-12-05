@@ -49,11 +49,12 @@ interface GridState {
 
 const WORD_PATTERN = /^[A-Z]+$/;
 
-export function isValidWord(word: string): boolean {
+export function isValidWord(word: string, levelMaxLength?: number): boolean {
+  const maxLen = levelMaxLength ?? MAX_WORD_LENGTH;
   return (
     WORD_PATTERN.test(word) &&
     word.length >= MIN_WORD_LENGTH &&
-    word.length <= MAX_WORD_LENGTH
+    word.length <= maxLen
   );
 }
 
@@ -72,7 +73,7 @@ function buildPool(
     .filter(
       (word) =>
         word.active !== false &&
-        isValidWord(word.word) &&
+        isValidWord(word.word, cfg.maxWordLength) &&
         activeClues(word).length > 0,
     )
     .slice()

@@ -19,6 +19,8 @@ export interface LevelConfig {
   countsForLeaderboard?: boolean;
   /** Relaxed quality gate for mini modes. */
   relaxedQualityGate?: boolean;
+  /** Effective max word length for this level (min of grid size and MAX_WORD_LENGTH). */
+  maxWordLength?: number;
 }
 
 export const MIN_WORD_LENGTH = 3;
@@ -60,24 +62,26 @@ export const LEVELS: Record<Level, LevelConfig> = {
   mini7: {
     label: "Mini 7",
     size: 7,
-    targetMin: 10,
-    targetMax: 14,
-    mix: [0.5, 0.3, 0.2],
-    baseScore: 500,
+    targetMin: 8,
+    targetMax: 12,
+    mix: [0.9, 0.1, 0],
+    baseScore: 400,
     minSeconds: 30,
     countsForLeaderboard: false,
     relaxedQualityGate: true,
+    maxWordLength: 7,
   },
   mini9: {
     label: "Mini 9",
     size: 9,
-    targetMin: 16,
-    targetMax: 22,
-    mix: [0.4, 0.4, 0.2],
-    baseScore: 750,
+    targetMin: 12,
+    targetMax: 18,
+    mix: [0.8, 0.2, 0],
+    baseScore: 600,
     minSeconds: 45,
     countsForLeaderboard: true,
     relaxedQualityGate: true,
+    maxWordLength: 9,
   },
 };
 
@@ -96,7 +100,7 @@ export const GENERATOR = {
   /** Relaxed quality gate for mini modes (lower standards, higher acceptance). */
   relaxedQuality: {
     minDoubleCrossRatio: 0.5,
-    minDensity: 0.25,
+    minDensity: 0.4,
   },
 } as const;
 
