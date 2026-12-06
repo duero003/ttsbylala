@@ -615,7 +615,7 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
       );
       if (data.correct) {
         finishedRef.current = true;
-        clearLastSession();
+        clearLastSession(sessionId);
         router.push(`/selesai/${sessionId}`);
         return;
       }
@@ -746,7 +746,7 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
     try {
       await apiFetch(`/api/puzzle/${sessionId}/giveup`, { method: "POST" });
       finishedRef.current = true;
-      clearLastSession();
+      clearLastSession(sessionId);
       router.push(`/selesai/${sessionId}`);
     } catch (caught) {
       showToast(errorMessage(caught), "error");

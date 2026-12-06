@@ -38,7 +38,7 @@ export function DailyRedirect() {
         });
         router.replace(`/main/${session.sessionId}`);
       } else {
-        clearLastSession();
+        clearLastSession(session.sessionId);
         router.replace(`/selesai/${session.sessionId}`);
       }
     } catch (caught) {
