@@ -839,7 +839,7 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
   const activeClueList = clueTab === "across" ? across : down;
 
   return (
-    <div className="page-shell">
+    <div className="page-shell play-screen">
       <input
         ref={inputRef}
         className="hidden-input"
