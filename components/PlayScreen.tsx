@@ -18,6 +18,12 @@ import type {
   ClientSession,
 } from "@/lib/client/puzzle-types";
 import { clearLastSession, saveLastSession } from "@/lib/client/session-storage";
+import {
+  applyBackspace,
+  applyLetter,
+  resolveEntry,
+  type TypingActive,
+} from "@/lib/puzzles/typing";
 import { HINTS } from "@/config/game";
 
 type ModalName = "clues" | "hints" | "clear" | "giveup" | "report" | "ink" | null;
@@ -59,7 +65,6 @@ interface FinishResponse {
 }
 
 const cellKey = (row: number, col: number) => `${row},${col}`;
-const parseKey = (key: string) => key.split(",").map(Number) as [number, number];
 
 function entryKeys(entry: Pick<ClientEntry, "row" | "col" | "direction" | "length">): string[] {
   const keys: string[] = [];
@@ -121,8 +126,11 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
   const dirtyRef = useRef(false);
   const lastSavedElapsedRef = useRef(initial.progress.elapsedSeconds ?? 0);
   const finishedRef = useRef(false);
-  const keyHandlerRef = useRef<(key: string, shift: boolean) => boolean>(() => false);
-  const lastInputLengthRef = useRef<string>("");
+  const keyHandlerRef = useRef<
+    (key: string, shift: boolean, fromInput?: boolean) => boolean
+  >(() => false);
+  const activeRef = useRef<TypingActive>(active);
+  const lockedRef = useRef<Set<string>>(locked);
 
   useEffect(() => {
     inkRef.current = ink;
@@ -131,6 +139,14 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
   useEffect(() => {
     pencilRef.current = pencil;
   }, [pencil]);
+
+  useEffect(() => {
+    activeRef.current = active;
+  }, [active]);
+
+  useEffect(() => {
+    lockedRef.current = locked;
+  }, [locked]);
 
   useEffect(() => {
     elapsedRef.current = elapsed;
@@ -204,10 +220,26 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
   const allFilled = playableKeys.length > 0 && filledCount === playableKeys.length;
 
   const focusInput = useCallback(() => {
-    window.requestAnimationFrame(() => {
-      inputRef.current?.focus({ preventScroll: true });
-    });
+    const input = inputRef.current;
+    if (!input) return;
+    // Focus synchronously: mobile keyboard only opens inside the user gesture.
+    try {
+      input.focus({ preventScroll: true });
+    } catch {
+      input.focus();
+    }
   }, []);
+
+  const activateCell = useCallback(
+    (next: { row: number; col: number; direction: Direction }) => {
+      activeRef.current = next;
+      setActive(next);
+      setClueTab(next.direction);
+      setWrongCells(new Set());
+      focusInput();
+    },
+    [focusInput],
+  );
 
   const flashWrong = useCallback((keys: string[]) => {
     setWrongCells(new Set(keys));
@@ -236,48 +268,21 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
       } else {
         direction = map.across ? "across" : "down";
       }
-      setActive({ row, col, direction });
-      setClueTab(direction);
-      setWrongCells(new Set());
-      focusInput();
+      activateCell({ row, col, direction });
     },
-    [active, entriesByCell, focusInput],
+    [active, activateCell, entriesByCell],
   );
 
   const selectEntry = useCallback(
     (entry: ClientEntry) => {
-      setActive({ row: entry.row, col: entry.col, direction: entry.direction });
-      setClueTab(entry.direction);
+      activateCell({
+        row: entry.row,
+        col: entry.col,
+        direction: entry.direction,
+      });
       setModal(null);
-      setWrongCells(new Set());
-      focusInput();
     },
-    [focusInput],
-  );
-
-  const selectKey = useCallback(
-    (key: string, direction: Direction) => {
-      const [row, col] = parseKey(key);
-      setActive({ row, col, direction });
-      setClueTab(direction);
-      setWrongCells(new Set());
-      focusInput();
-    },
-    [focusInput],
-  );
-
-  const advanceWithinWord = useCallback(
-    (entry: ClientEntry, fromKey: string) => {
-      const keys = entryKeys(entry);
-      const index = keys.indexOf(fromKey);
-      for (let i = index + 1; i < keys.length; i++) {
-        if (!locked.has(keys[i])) {
-          selectKey(keys[i], entry.direction);
-          return;
-        }
-      }
-    },
-    [locked, selectKey],
+    [activateCell],
   );
 
   const shakeCell = useCallback((key: string) => {
@@ -288,134 +293,118 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
 
   const typeLetter = useCallback(
     (letter: string) => {
-      if (!activeEntry) return;
-      const key = cellKey(active.row, active.col);
-      if (locked.has(key)) {
-        advanceWithinWord(activeEntry, key);
-        return;
-      }
-      const hasInk = Boolean(ink[key]);
-      const hasPencil = Boolean(pencil[key]);
-      const currentLetter = hasInk ? ink[key] : hasPencil ? pencil[key] : "";
-      if (currentLetter === letter) {
-        advanceWithinWord(activeEntry, key);
+      const current = activeRef.current;
+      const entry = resolveEntry(current, layout.entries);
+      if (!entry) return;
+      const outcome = applyLetter(
+        {
+          active: current,
+          ink: inkRef.current,
+          pencil: pencilRef.current,
+          locked: lockedRef.current,
+          pencilMode,
+        },
+        entry,
+        letter,
+      );
+
+      const key = cellKey(current.row, current.col);
+      if (outcome.shake) {
+        shakeCell(key);
         return;
       }
 
-      if (pencilMode) {
-        if (hasInk) {
-          shakeCell(key);
-          return;
-        }
-        pushHistory(ink, pencil);
-        setPencil((prev) => ({ ...prev, [key]: letter }));
+      if (outcome.changed) {
+        pushHistory(inkRef.current, pencilRef.current);
+        inkRef.current = outcome.ink;
+        pencilRef.current = outcome.pencil;
+        setInk(outcome.ink);
+        setPencil(outcome.pencil);
         dirtyRef.current = true;
-        advanceWithinWord(activeEntry, key);
-      } else {
-        if (hasPencil) {
-          pushHistory(ink, pencil);
-        } else if (hasInk) {
-          pushHistory(ink, pencil);
-        }
-        setInk((prev) => ({ ...prev, [key]: letter }));
-        setPencil((prev) => {
-          const next = { ...prev };
-          delete next[key];
-          return next;
-        });
-        dirtyRef.current = true;
-        setWrongCells((current) => {
-          if (!current.has(key)) return current;
-          const next = new Set(current);
+        setWrongCells((cells) => {
+          if (!cells.has(key)) return cells;
+          const next = new Set(cells);
           next.delete(key);
           return next;
         });
-        advanceWithinWord(activeEntry, key);
+      }
+
+      if (
+        outcome.active.row !== current.row ||
+        outcome.active.col !== current.col ||
+        outcome.active.direction !== current.direction
+      ) {
+        activateCell(outcome.active);
       }
     },
-    [activeEntry, advanceWithinWord, locked, pushHistory, pencilMode, shakeCell],
+    [activateCell, layout.entries, pencilMode, pushHistory, shakeCell],
   );
 
   const backspace = useCallback(() => {
-    if (!activeEntry) return;
-    const key = cellKey(active.row, active.col);
-    const hasInk = Boolean(ink[key]);
-    const hasPencil = Boolean(pencil[key]);
-    if (hasInk || hasPencil) {
-      if (locked.has(key)) return;
-      pushHistory(ink, pencil);
-      setInk((prev) => {
-        const next = { ...prev };
-        delete next[key];
-        return next;
-      });
-      setPencil((prev) => {
-        const next = { ...prev };
-        delete next[key];
-        return next;
-      });
+    const current = activeRef.current;
+    const entry = resolveEntry(current, layout.entries);
+    if (!entry) return;
+    const outcome = applyBackspace(
+      {
+        active: current,
+        ink: inkRef.current,
+        pencil: pencilRef.current,
+        locked: lockedRef.current,
+        pencilMode: false,
+      },
+      entry,
+    );
+
+    if (outcome.changed) {
+      pushHistory(inkRef.current, pencilRef.current);
+      inkRef.current = outcome.ink;
+      pencilRef.current = outcome.pencil;
+      setInk(outcome.ink);
+      setPencil(outcome.pencil);
       dirtyRef.current = true;
       setWrongCells(new Set());
-      return;
     }
-    const keys = entryKeys(activeEntry);
-    const index = keys.indexOf(key);
-    for (let i = index - 1; i >= 0; i--) {
-      const previous = keys[i];
-      if (locked.has(previous)) continue;
-      selectKey(previous, activeEntry.direction);
-      if (ink[previous] || pencil[previous]) {
-        pushHistory(ink, pencil);
-        setInk((prev) => {
-          const next = { ...prev };
-          delete next[previous];
-          return next;
-        });
-        setPencil((prev) => {
-          const next = { ...prev };
-          delete next[previous];
-          return next;
-        });
-        dirtyRef.current = true;
-        setWrongCells(new Set());
-      }
-      return;
+
+    if (
+      outcome.active.row !== current.row ||
+      outcome.active.col !== current.col ||
+      outcome.active.direction !== current.direction
+    ) {
+      activateCell(outcome.active);
     }
-  }, [activeEntry, inkRef, pencilRef, locked, pushHistory, selectKey]);
+  }, [activateCell, layout.entries, pushHistory]);
 
   const moveSpatially = useCallback(
     (rowDelta: number, colDelta: number) => {
-      let row = active.row + rowDelta;
-      let col = active.col + colDelta;
+      const current = activeRef.current;
+      let row = current.row + rowDelta;
+      let col = current.col + colDelta;
       while (row >= 0 && row < layout.size && col >= 0 && col < layout.size) {
         const map = entriesByCell.get(cellKey(row, col));
         if (map) {
-          const direction = map[active.direction]
-            ? active.direction
+          const direction = map[current.direction]
+            ? current.direction
             : map.across
               ? "across"
               : "down";
-          setActive({ row, col, direction });
-          setClueTab(direction);
-          setWrongCells(new Set());
-          focusInput();
+          activateCell({ row, col, direction });
           return;
         }
         row += rowDelta;
         col += colDelta;
       }
     },
-    [active, entriesByCell, focusInput, layout.size],
+    [activateCell, entriesByCell, layout.size],
   );
 
   const toggleDirection = useCallback(() => {
-    const map = entriesByCell.get(activeKey);
+    const current = activeRef.current;
+    const map = entriesByCell.get(cellKey(current.row, current.col));
     if (!map || !map.across || !map.down) return;
-    const direction: Direction = active.direction === "across" ? "down" : "across";
-    setActive({ ...active, direction });
-    setClueTab(direction);
-    focusInput();
-  }, [active, activeKey, entriesByCell, focusInput]);
+    const direction: Direction =
+      current.direction === "across" ? "down" : "across";
+    activateCell({ row: current.row, col: current.col, direction });
+  }, [activateCell, entriesByCell]);
 
   const cycleEntry = useCallback(
     (delta: number) => {
@@ -443,7 +432,7 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
   );
 
   const handleKeyInput = useCallback(
-    (key: string, shift: boolean): boolean => {
+    (key: string, shift: boolean, fromInput = false): boolean => {
       if (key === "Backspace" || key === "Delete") {
         backspace();
         return true;
@@ -474,13 +463,16 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
       }
       if (key === "p" || key === "P") {
         if (shift) {
-          setPencilMode((v) => !v);
+          setPencilMode((value) => !value);
           return true;
         }
-        // letter P handled below
+        // Plain P is a normal letter.
       }
       if (/^[a-zA-Z]$/.test(key)) {
-        typeLetter(key.toUpperCase());
+        // Inside the hidden input the browser's input event is the single
+        // source of letters. When focus is elsewhere we type directly.
+        if (fromInput) return false;
+        typeLetter(key);
         return true;
       }
       return false;
@@ -491,6 +483,11 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
   useEffect(() => {
     keyHandlerRef.current = handleKeyInput;
   }, [handleKeyInput]);
+
+  useEffect(() => {
+    // Keep the hidden input focused so desktop typing works immediately.
+    focusInput();
+  }, [focusInput]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -854,23 +851,19 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
         spellCheck={false}
         aria-label="Papan ketik teka-teki silang"
         onInput={(event) => {
-          const value = event.currentTarget.value;
-          if (!value) return;
-          const letter = value.replace(/[^a-zA-Z]/g, "").slice(-1).toUpperCase();
-          if (letter === lastInputLengthRef.current) {
-            event.currentTarget.value = "";
-            return;
-          }
-          lastInputLengthRef.current = letter;
-          event.currentTarget.value = "";
-          if (letter) {
-            typeLetter(letter);
-            // Reset after short delay to allow next input
-            setTimeout(() => { lastInputLengthRef.current = ""; }, 50);
-          }
+          // Primary input path on desktop and mobile keyboards. Read the
+          // value, clear it synchronously, then feed every typed letter.
+          const input = event.currentTarget;
+          const raw = input.value;
+          if (!raw) return;
+          input.value = "";
+          const letters = raw.replace(/[^a-zA-Z]/g, "").toUpperCase();
+          for (const letter of letters) typeLetter(letter);
         }}
         onKeyDown={(event) => {
-          if (handleKeyInput(event.key, event.shiftKey)) {
+          // Only navigation/editing keys: letters arrive through onInput,
+          // which also works when mobile keyboards report "Unidentified".
+          if (handleKeyInput(event.key, event.shiftKey, true)) {
             event.preventDefault();
           }
         }}
