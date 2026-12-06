@@ -53,34 +53,40 @@ CREATE OR REPLACE VIEW public.leaderboard_entries AS
 
 GRANT SELECT ON public.leaderboard_entries TO anon, authenticated;
 
--- 6. Create a materialized view for mini daily counts (for enforcing MINI_SCORED_PER_DAY = 5)
--- The API uses this to count completed mini puzzles per user per WIB day
-CREATE MATERIALIZED VIEW IF NOT EXISTS mini_daily_counts AS
-SELECT
-  user_id,
-  daily_date,
-  COUNT(*) as mini_completions
-FROM public.scores
-WHERE level IN ('mini7', 'mini9') AND is_daily = true
-GROUP BY user_id, daily_date;
-
-CREATE UNIQUE INDEX IF NOT EXISTS mini_daily_counts_idx ON mini_daily_counts (user_id, daily_date);
-
--- 7. Function to refresh mini_daily_counts (call after new mini score insert)
-CREATE OR REPLACE FUNCTION public.refresh_mini_daily_counts()
+-- 6. Enforce the mini daily cap on insert (MINI_SCORED_PER_DAY = 5).
+-- Mini puzzles are never the Daily Challenge (is_daily = false), so the cap
+-- is keyed by completed_at in WIB, not by daily_date.
+CREATE OR REPLACE FUNCTION public.apply_mini_leaderboard_cap()
 RETURNS TRIGGER
 LANGUAGE plpgsql
 AS $$
 BEGIN
-  -- Only refresh for mini daily scores
-  IF NEW.level IN ('mini7', 'mini9') AND NEW.is_daily = true THEN
-    REFRESH MATERIALIZED VIEW CONCURRENTLY mini_daily_counts;
+  IF NEW.level IN ('mini7', 'mini9') THEN
+    IF (
+      SELECT count(*)
+      FROM public.scores
+      WHERE user_id = NEW.user_id
+        AND level IN ('mini7', 'mini9')
+        AND counts_for_leaderboard = true
+        AND (completed_at AT TIME ZONE 'Asia/Jakarta')::date
+            = (NEW.completed_at AT TIME ZONE 'Asia/Jakarta')::date
+    ) >= 5 THEN
+      NEW.counts_for_leaderboard := false;
+    ELSE
+      NEW.counts_for_leaderboard := true;
+    END IF;
+  ELSE
+    NEW.counts_for_leaderboard := true;
   END IF;
   RETURN NEW;
 END;
 $$;
 
+DROP TRIGGER IF EXISTS trigger_mini_leaderboard_cap ON public.scores;
+CREATE TRIGGER trigger_mini_leaderboard_cap
+  BEFORE INSERT ON public.scores
+  FOR EACH ROW EXECUTE FUNCTION public.apply_mini_leaderboard_cap();
+
+-- Remove the earlier attempt that keyed the cap on is_daily/daily_date.
 DROP TRIGGER IF EXISTS trigger_refresh_mini_daily ON public.scores;
-CREATE TRIGGER trigger_refresh_mini_daily
-  AFTER INSERT ON public.scores
-  FOR EACH ROW EXECUTE FUNCTION public.refresh_mini_daily_counts();
+DROP MATERIALIZED VIEW IF EXISTS mini_daily_counts;

@@ -41,7 +41,7 @@ export default function HomePage() {
           </a>
         </div>
         <div className="mt-6 flex flex-wrap gap-2">
-          <span className="badge">3 level</span>
+          <span className="badge">4 level</span>
           <span className="badge">1.000+ kata</span>
           <span className="badge">Harian pukul 00.00 WIB</span>
           <span className="badge">Bisa dilanjutkan</span>

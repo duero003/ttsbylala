@@ -10,7 +10,7 @@ import type {
   WordRecord,
 } from "@/lib/types";
 import { buildLeaderboardRows, computeUserStats } from "@/lib/scoring/stats";
-import { jakartaDayRange, jakartaWeekRange, dailyNumber } from "@/lib/time";
+import { jakartaDate, jakartaDayRange, jakartaWeekRange, dailyNumber } from "@/lib/time";
 import { loadWordBankFromCsv } from "@/lib/words/load";
 import { MINI_SCORED_PER_DAY } from "@/config/game";
 import type {
@@ -219,6 +219,11 @@ export const localStore: Store = {
 
   async createScore(input: CreateScoreInput) {
     return withDb((db) => {
+      const existingForSession = db.scores.find(
+        (score) => score.session_id === input.sessionId,
+      );
+      if (existingForSession) return { created: false, score: existingForSession };
+
       if (input.isDaily && input.dailyDate) {
         const existing = db.scores.find(
           (score) => score.user_id === input.userId && score.daily_date === input.dailyDate,
@@ -227,21 +232,23 @@ export const localStore: Store = {
       }
       db.counters.score += 1;
 
-      // Compute counts_for_leaderboard
-      // Mini modes: only first MINI_SCORED_PER_DAY (5) completions per day count for leaderboard
+      // Mini modes: only the first MINI_SCORED_PER_DAY completions per user
+      // per WIB day count for the weekly/all-time leaderboards. Mini puzzles
+      // are never the Daily Challenge, so the cap is keyed by completed_at.
       const level = input.level;
       let counts_for_leaderboard = true;
       if (level === "mini7" || level === "mini9") {
-        if (input.isDaily && input.dailyDate) {
-          const miniCount = db.scores.filter(
-            (s) =>
-              s.user_id === input.userId &&
-              s.daily_date === input.dailyDate &&
-              (s.level === "mini7" || s.level === "mini9") &&
-              s.counts_for_leaderboard === true,
-          ).length;
-          counts_for_leaderboard = miniCount < MINI_SCORED_PER_DAY;
-        }
+        const day = jakartaDate(new Date(input.completedAt));
+        const { startIso, endIso } = jakartaDayRange(day);
+        const miniCount = db.scores.filter(
+          (s) =>
+            s.user_id === input.userId &&
+            (s.level === "mini7" || s.level === "mini9") &&
+            s.counts_for_leaderboard === true &&
+            s.completed_at >= startIso &&
+            s.completed_at < endIso,
+        ).length;
+        counts_for_leaderboard = miniCount < MINI_SCORED_PER_DAY;
       }
 
       const score: ScoreRecord = {

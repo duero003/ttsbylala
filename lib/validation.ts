@@ -1,6 +1,8 @@
 import { z } from "zod";
 
-export const levelSchema = z.enum(["mudah", "sedang", "sulit"], {
+import { LEVEL_IDS } from "@/config/game";
+
+export const levelSchema = z.enum(LEVEL_IDS, {
   errorMap: () => ({ message: "Level tidak dikenal." }),
 });
 

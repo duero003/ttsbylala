@@ -420,6 +420,28 @@ textarea {
   line-height: 1;
 }
 
+.level-card-mini {
+  grid-column: 1 / -1;
+}
+
+.mini-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (min-width: 720px) {
+  .level-card-mini {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .level-card-mini .mini-choices {
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+}
+
 .daily-card {
   display: flex;
   flex-wrap: wrap;

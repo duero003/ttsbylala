@@ -33,9 +33,12 @@ export default async function ResultPage({
 
   let rank: number | null = null;
   let total = 0;
+  let countsForLeaderboard = true;
   if (user && !gaveUp) {
     try {
       const store = await getStore();
+      const scoreRecord = await store.getSessionScore(session.id);
+      countsForLeaderboard = scoreRecord?.counts_for_leaderboard ?? true;
       const today = jakartaDate();
       const board = await store.getLeaderboard({
         period: session.is_daily ? "daily" : "weekly",
@@ -49,6 +52,13 @@ export default async function ResultPage({
       // A missing leaderboard should not break the result screen.
     }
   }
+
+  const miniExcluded =
+    !gaveUp &&
+    Boolean(user) &&
+    !session.is_daily &&
+    (session.level === "mini7" || session.level === "mini9") &&
+    !countsForLeaderboard;
 
   const revealedCells = gaveUp ? solutionToCellMap(session.solution) : null;
 
@@ -92,14 +102,19 @@ export default async function ResultPage({
           <div className="stat-box">
             <div className="label">{session.is_daily ? "Peringkat hari ini" : "Peringkat minggu ini"}</div>
             <div className="value">
-              {user && !gaveUp && rank ? `#${rank}` : "—"}
+              {user && !gaveUp && !miniExcluded && rank ? `#${rank}` : "—"}
             </div>
           </div>
         </div>
 
-        {user && !gaveUp && rank && total > 0 ? (
+        {user && !gaveUp && !miniExcluded && rank && total > 0 ? (
           <p className="muted mt-3 text-xs">
             Kamu di peringkat {rank} dari {total} pemain.
+          </p>
+        ) : null}
+        {miniExcluded ? (
+          <p className="muted mt-3 text-xs">
+            Skor ini tidak masuk leaderboard karena batas 5 puzzle Mini per hari sudah tercapai.
           </p>
         ) : null}
         {!user && !gaveUp ? (

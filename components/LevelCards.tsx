@@ -94,6 +94,39 @@ export function LevelCards() {
             </div>
           </button>
         ))}
+
+        <div className="level-card level-card-mini">
+          <div className="flex items-start justify-between gap-3">
+            <span className="level-number">04</span>
+            <span className="badge">2–5 menit</span>
+          </div>
+          <div className="min-w-0 flex-1">
+            <h3>Mini</h3>
+            <p className="muted mt-1 text-sm">
+              Istirahat singkat: papan 7 × 7 atau 9 × 9 yang selesai dalam beberapa menit.
+            </p>
+          </div>
+          <div className="mini-choices">
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => start("mini7")}
+              disabled={loading !== null}
+              aria-busy={loading === "mini7"}
+            >
+              {loading === "mini7" ? "Membuat…" : "Mini 7 × 7"}
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => start("mini9")}
+              disabled={loading !== null}
+              aria-busy={loading === "mini9"}
+            >
+              {loading === "mini9" ? "Membuat…" : "Mini 9 × 9"}
+            </button>
+          </div>
+        </div>
       </div>
       {error ? (
         <p className="mt-3 rounded-xl bg-[color-mix(in_srgb,var(--wrong)_10%,transparent)] px-4 py-3 text-sm text-[var(--wrong)]">

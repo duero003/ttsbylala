@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { LEVEL_IDS } from "@/config/game";
 import {
   checkSchema,
   finishSchema,
@@ -10,10 +11,10 @@ import {
 } from "@/lib/validation";
 
 describe("validation schemas", () => {
-  it("accepts known levels only", () => {
-    expect(newPuzzleSchema.safeParse({ level: "mudah" }).success).toBe(true);
-    expect(newPuzzleSchema.safeParse({ level: "sedang" }).success).toBe(true);
-    expect(newPuzzleSchema.safeParse({ level: "sulit" }).success).toBe(true);
+  it("accepts every configured level and rejects unknown ones", () => {
+    for (const level of LEVEL_IDS) {
+      expect(newPuzzleSchema.safeParse({ level }).success).toBe(true);
+    }
     expect(newPuzzleSchema.safeParse({ level: "expert" }).success).toBe(false);
   });
 

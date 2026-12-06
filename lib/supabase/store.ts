@@ -7,7 +7,8 @@ import type {
   WordRecord,
 } from "@/lib/types";
 import { buildLeaderboardRows, computeUserStats } from "@/lib/scoring/stats";
-import { jakartaWeekRange } from "@/lib/time";
+import { jakartaDate, jakartaDayRange, jakartaWeekRange } from "@/lib/time";
+import { MINI_SCORED_PER_DAY } from "@/config/game";
 import { getAdminClient } from "./admin";
 import type {
   CreateReportInput,
@@ -147,6 +148,24 @@ export const supabaseStore: Store = {
   },
 
   async createScore(input: CreateScoreInput) {
+    // Mini modes: only the first MINI_SCORED_PER_DAY completions per user per
+    // WIB day count toward the weekly/all-time leaderboards.
+    let countsForLeaderboard = true;
+    if (input.level === "mini7" || input.level === "mini9") {
+      const day = jakartaDate(new Date(input.completedAt));
+      const { startIso, endIso } = jakartaDayRange(day);
+      const countResult = await client()
+        .from("scores")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", input.userId)
+        .in("level", ["mini7", "mini9"])
+        .eq("counts_for_leaderboard", true)
+        .gte("completed_at", startIso)
+        .lt("completed_at", endIso);
+      if (countResult.error) throw countResult.error;
+      countsForLeaderboard = (countResult.count ?? 0) < MINI_SCORED_PER_DAY;
+    }
+
     const { data, error } = await client()
       .from("scores")
       .insert({
@@ -159,6 +178,7 @@ export const supabaseStore: Store = {
         is_daily: input.isDaily,
         daily_date: input.dailyDate,
         completed_at: input.completedAt,
+        counts_for_leaderboard: countsForLeaderboard,
       })
       .select("*")
       .maybeSingle();
@@ -196,7 +216,10 @@ export const supabaseStore: Store = {
   },
 
   async getLeaderboard(query: LeaderboardQuery) {
-    let request = client().from("scores").select("*");
+    let request = client()
+      .from("scores")
+      .select("*")
+      .eq("counts_for_leaderboard", true);
     if (query.period === "daily") {
       request = request.eq("is_daily", true).eq("daily_date", query.today);
     } else if (query.period === "weekly") {

@@ -3,7 +3,10 @@
  * touching generator, scoring, or UI logic.
  */
 
-export type Level = "mudah" | "sedang" | "sulit" | "mini7" | "mini9";
+/** Single source of truth for level ids: types, validation, and UI all read it. */
+export const LEVEL_IDS = ["mudah", "sedang", "sulit", "mini7", "mini9"] as const;
+
+export type Level = (typeof LEVEL_IDS)[number];
 
 export interface LevelConfig {
   label: string;
@@ -15,8 +18,6 @@ export interface LevelConfig {
   baseScore: number;
   /** Minimum plausible completion time in seconds (anti-cheat clamp). */
   minSeconds: number;
-  /** Whether this level counts for leaderboard. */
-  countsForLeaderboard?: boolean;
   /** Relaxed quality gate for mini modes. */
   relaxedQualityGate?: boolean;
   /** Effective max word length for this level (min of grid size and MAX_WORD_LENGTH). */
@@ -67,7 +68,6 @@ export const LEVELS: Record<Level, LevelConfig> = {
     mix: [0.9, 0.1, 0],
     baseScore: 400,
     minSeconds: 30,
-    countsForLeaderboard: false,
     relaxedQualityGate: true,
     maxWordLength: 7,
   },
@@ -79,7 +79,6 @@ export const LEVELS: Record<Level, LevelConfig> = {
     mix: [0.8, 0.2, 0],
     baseScore: 600,
     minSeconds: 45,
-    countsForLeaderboard: true,
     relaxedQualityGate: true,
     maxWordLength: 9,
   },

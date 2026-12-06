@@ -1,4 +1,4 @@
-import type { Level } from "@/config/game";
+import { isLevel, type Level } from "@/config/game";
 
 export const LAST_SESSION_KEY = "tts-lala:last-session";
 export const DAILY_SESSION_KEY = "tts-lala:daily-session";
@@ -26,10 +26,7 @@ export function readLastSession(): LastSession | null {
     const raw = window.localStorage.getItem(LAST_SESSION_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<LastSession>;
-    if (
-      typeof parsed.id === "string" &&
-      (parsed.level === "mudah" || parsed.level === "sedang" || parsed.level === "sulit")
-    ) {
+    if (typeof parsed.id === "string" && isLevel(parsed.level)) {
       return {
         id: parsed.id,
         level: parsed.level,
