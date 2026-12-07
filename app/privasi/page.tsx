@@ -43,11 +43,16 @@ export default function PrivacyPage() {
 
       <h2>Penghapusan data</h2>
       <p>
-        Kamu dapat meminta penghapusan akun dan data permainan dengan mengirim email ke{" "}
+        Kamu dapat menghapus akun dan seluruh data permainan langsung dari halaman{" "}
+        <Link href="/profil" className="text-[var(--primary)]">
+          Profil
+        </Link>{" "}
+        lewat tombol &ldquo;Hapus akun&rdquo;. Penghapusan bersifat permanen dan tidak bisa
+        dibatalkan. Jika mengalami kendala, kirim email ke{" "}
         <a href={`mailto:${email}`} className="text-[var(--primary)]">
           {email}
         </a>
-        . Kami akan memproses permintaan tersebut.
+        .
       </p>
 
       <p>

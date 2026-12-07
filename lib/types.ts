@@ -112,12 +112,16 @@ export interface PuzzleSessionRecord {
   updated_at: string;
 }
 
+/** Account role. Owner/developer unlock the admin tools. */
+export type UserRole = "user" | "owner" | "developer";
+
 export interface ProfileRecord {
   id: string;
   display_name: string;
   avatar_url: string | null;
   email: string | null;
   created_at: string;
+  role?: UserRole;
 }
 
 export interface ScoreRecord {

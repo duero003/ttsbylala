@@ -313,6 +313,21 @@ export const localStore: Store = {
     );
   },
 
+  async getUserScores(userId: string) {
+    return withDb((db) =>
+      db.scores.filter((score) => score.user_id === userId),
+    );
+  },
+
+  async deleteUserData(userId: string) {
+    return withDb((db) => {
+      db.profiles = db.profiles.filter((profile) => profile.id !== userId);
+      db.sessions = db.sessions.filter((session) => session.user_id !== userId);
+      db.scores = db.scores.filter((score) => score.user_id !== userId);
+      db.reports = db.reports.filter((report) => report.user_id !== userId);
+    });
+  },
+
   async getProfile(userId: string) {
     return withDb((db) => db.profiles.find((profile) => profile.id === userId) ?? null);
   },
@@ -331,6 +346,7 @@ export const localStore: Store = {
         avatar_url: input.avatarUrl,
         email: input.email,
         created_at: nowIso(),
+        role: "user",
       };
       db.profiles.push(profile);
       return profile;

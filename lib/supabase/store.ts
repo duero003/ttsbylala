@@ -9,6 +9,7 @@ import type {
 import { buildLeaderboardRows, computeUserStats } from "@/lib/scoring/stats";
 import { jakartaDate, jakartaDayRange, jakartaWeekRange } from "@/lib/time";
 import { MINI_SCORED_PER_DAY } from "@/config/game";
+import { normalizeRole } from "@/config/roles";
 import { getAdminClient } from "./admin";
 import type {
   CreateReportInput,
@@ -47,6 +48,17 @@ function mapSession(row: Record<string, unknown>): PuzzleSessionRecord {
 
 function mapScore(row: Record<string, unknown>): ScoreRecord {
   return row as unknown as ScoreRecord;
+}
+
+function mapProfile(row: Record<string, unknown>, email: string | null = null): ProfileRecord {
+  return {
+    id: String(row.id),
+    display_name: String(row.display_name),
+    avatar_url: row.avatar_url ? String(row.avatar_url) : null,
+    email,
+    created_at: String(row.created_at),
+    role: normalizeRole(row.role) ?? "user",
+  };
 }
 
 export const supabaseStore: Store = {
@@ -269,21 +281,36 @@ export const supabaseStore: Store = {
     );
   },
 
+  async getUserScores(userId: string) {
+    const { data, error } = await client()
+      .from("scores")
+      .select("*")
+      .eq("user_id", userId);
+    if (error) throw error;
+    return (data ?? []).map((row) => mapScore(row as Record<string, unknown>));
+  },
+
+  async deleteUserData(userId: string) {
+    // Delete child rows before the profile. Each call throws on failure so
+    // the API can report a partial wipe instead of pretending it succeeded.
+    const scores = await client().from("scores").delete().eq("user_id", userId);
+    if (scores.error) throw scores.error;
+    const reports = await client().from("clue_reports").delete().eq("user_id", userId);
+    if (reports.error) throw reports.error;
+    const sessions = await client().from("puzzle_sessions").delete().eq("user_id", userId);
+    if (sessions.error) throw sessions.error;
+    const profile = await client().from("profiles").delete().eq("id", userId);
+    if (profile.error) throw profile.error;
+  },
+
   async getProfile(userId: string) {
     const { data, error } = await client()
       .from("profiles")
-      .select("id,display_name,avatar_url,created_at")
+      .select("id,display_name,avatar_url,created_at,role")
       .eq("id", userId)
       .maybeSingle();
     if (error) throw error;
-    if (!data) return null;
-    return {
-      id: String(data.id),
-      display_name: String(data.display_name),
-      avatar_url: data.avatar_url ? String(data.avatar_url) : null,
-      email: null,
-      created_at: String(data.created_at),
-    };
+    return data ? mapProfile(data as Record<string, unknown>) : null;
   },
 
   async upsertProfile(input) {
@@ -301,16 +328,10 @@ export const supabaseStore: Store = {
         display_name: input.displayName.slice(0, 20),
         avatar_url: input.avatarUrl,
       })
-      .select("id,display_name,avatar_url,created_at")
+      .select("id,display_name,avatar_url,created_at,role")
       .single();
     if (error) throw error;
-    return {
-      id: String(data.id),
-      display_name: String(data.display_name),
-      avatar_url: data.avatar_url ? String(data.avatar_url) : null,
-      email: input.email,
-      created_at: String(data.created_at),
-    };
+    return mapProfile(data as Record<string, unknown>, input.email);
   },
 
   async updateProfile(userId: string, displayName: string) {
@@ -318,17 +339,10 @@ export const supabaseStore: Store = {
       .from("profiles")
       .update({ display_name: displayName })
       .eq("id", userId)
-      .select("id,display_name,avatar_url,created_at")
+      .select("id,display_name,avatar_url,created_at,role")
       .maybeSingle();
     if (error) throw error;
-    if (!data) return null;
-    return {
-      id: String(data.id),
-      display_name: String(data.display_name),
-      avatar_url: data.avatar_url ? String(data.avatar_url) : null,
-      email: null,
-      created_at: String(data.created_at),
-    };
+    return data ? mapProfile(data as Record<string, unknown>) : null;
   },
 
   async createReport(input: CreateReportInput) {

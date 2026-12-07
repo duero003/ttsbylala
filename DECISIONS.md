@@ -53,3 +53,19 @@ Halaman seperti `/leaderboard`, `/harian`, `/profil` menggunakan `force-dynamic`
 ## 13. Penggunaan `fileURLToPath` untuk aliasvelte di Vitest
 
 Karena konfigurasi `moduleResolution: "bundler"` di tsconfig, Vitest memerlukan alias `@/` untuk dikonversi ke path file secara eksplisit menggunakan `fileURLToPath`.
+
+## 14. Pencapaian dihitung dari skor, bukan disimpan
+
+Badge/achievement diturunkan langsung dari daftar skor pengguna (`computeAchievements`). Tidak ada tabel achievement, sehingga badge otomatis benar setelah data lama diimpor atau sesi dihapus, tanpa migrasi tambahan.
+
+## 15. Hapus akun menghapus auth user lebih dulu
+
+`POST /api/me/delete` menghapus akun Supabase Auth memakai service role, lalu menghapus profil, sesi, skor, dan laporan. Urutan ini memastikan akun benar-benar tidak bisa dipakai lagi meskipun pembersihan data gagal di tengah jalan. Tanpa service role, endpoint mengembalikan 503 alih-alih menghapus sebagian.
+
+## 16. Role disimpan di profil dengan fallback email
+
+Kolom `profiles.role` (`user`/`owner`/`developer`) menjadi sumber utama. `OWNER_EMAILS` dipakai untuk bootstrap agar pemilik bisa mendapatkan akses sebelum admin panel ada. Role tidak pernah bisa diubah lewat form profil pengguna.
+
+## 17. Tes dijalankan berurutan
+
+Suite generator menjalankan ratusan puzzle terhadap bank 5.198 kata dan memakan puluhan detik. Jika dijalankan paralel dengan file lain, kanal RPC Vitest (batas 60 detik) timeout. `fileParallelism: false` membuat `npm test` stabil tanpa mengurangi jumlah seed.

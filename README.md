@@ -5,10 +5,13 @@
 ## Fitur
 
 - Tiga level puzzle: Mudah (15×15), Sedang (17×17), Sulit (19×19)
+- Mode Mini: papan 7×7 dan 9×9 untuk sesi 2–5 menit
 - Tantangan harian yang sama untuk semua pengguna, diperbarui pukul 00.00 WIB
 - Login Google via Supabase Auth
 - Leaderboard: harian, mingguan, sepanjang waktu
 - Statistik pribadi: skor terbaik, streak, riwayat 10 puzzle terakhir
+- Pencapaian/badge otomatis dari riwayat skor
+- Hapus akun permanen langsung dari halaman profil
 - Bantuan: maksimal 3 per puzzle (buka huruf, buka kata, cek jawaban)
 - Autosave & lanjutkan setelah tutup tab
 - Tema terang/gelap, PWA installable
@@ -71,6 +74,7 @@ npm run words:validate
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Kunci anon Supabase |
 | `SUPABASE_SERVICE_ROLE_KEY` | Service role (hanya untuk deployment) |
 | `CONTACT_EMAIL` | Email untuk halaman kontak/privasi |
+| `OWNER_EMAILS` | Daftar email owner dipisah koma (akses admin, tanpa spasi) |
 | `NEXT_PUBLIC_SITE_URL` | URL publik (tanpa trailing slash) |
 | `IP_HASH_SALT` | Garam untuk hashing IP di laporan |
 
@@ -93,6 +97,8 @@ npm run words:validate
 ## Skema database (PostgreSQL)
 
 Lihat `supabase/schema.sql` untuk tabel, kebijakan RLS, trigger, dan view.
+Untuk database yang sudah berjalan, terapkan migrasi berurutan:
+`supabase/migration-v1.1.sql` lalu `supabase/migration-v1.2.sql` (kolom `profiles.role`).
 
 ## Pengembangan lebih lanjut
 

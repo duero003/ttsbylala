@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DeleteAccountCard } from "@/components/DeleteAccountCard";
 import { ProfileForm } from "@/components/ProfileForm";
 import { LEVEL_ORDER, LEVELS } from "@/config/game";
+import { resolveRole } from "@/config/roles";
 import {
   formatDateTime,
   formatDuration,
   initials,
   levelLabel,
 } from "@/lib/client/format";
+import { computeAchievements, countUnlocked } from "@/lib/scoring/achievements";
 import { getStore } from "@/lib/store";
 import { profileFieldsFromUser } from "@/lib/supabase/profile";
 import { getAuthUser } from "@/lib/supabase/server";
@@ -49,13 +52,17 @@ export default async function ProfilePage() {
   }
 
   const store = await getStore();
-  const [profile, stats] = await Promise.all([
+  const [profile, stats, scores] = await Promise.all([
     store.getProfile(user.id),
     store.getUserStats(user.id, jakartaDate()),
+    store.getUserScores(user.id),
   ]);
   const fallback = profileFieldsFromUser(user);
   const displayName = profile?.display_name ?? fallback.displayName;
   const avatarUrl = profile?.avatar_url ?? fallback.avatarUrl;
+  const role = resolveRole(profile?.role, user.email);
+  const achievements = computeAchievements(stats, scores);
+  const unlocked = countUnlocked(achievements);
 
   return (
     <div className="page-shell">
@@ -76,7 +83,14 @@ export default async function ProfilePage() {
               </span>
             )}
             <div>
-              <h1 className="text-2xl font-black tracking-tight">{displayName}</h1>
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-2xl font-black tracking-tight">{displayName}</h1>
+                {role !== "user" ? (
+                  <span className="badge badge-primary">
+                    {role === "owner" ? "Owner" : "Developer"}
+                  </span>
+                ) : null}
+              </div>
               <p className="muted text-sm">{user.email ?? "Akun Google"}</p>
               <p className="muted mt-1 text-xs">
                 Total {stats.totalCompleted} puzzle selesai
@@ -115,6 +129,62 @@ export default async function ProfilePage() {
             <div className="value">{stats.longestStreak}</div>
             <div className="label">Streak terpanjang</div>
           </div>
+        </div>
+      </section>
+
+      <section className="mt-6" aria-labelledby="achievements-title">
+        <div className="section-title">
+          <h2 id="achievements-title">Pencapaian</h2>
+          <span className="muted text-sm">
+            {unlocked} dari {achievements.length} terbuka
+          </span>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {achievements.map((achievement) => {
+            const percent = Math.round((achievement.current / achievement.target) * 100);
+            return (
+              <div
+                key={achievement.id}
+                className={`card card-pad ${achievement.unlocked ? "" : "opacity-60"}`}
+              >
+                <div className="flex items-start gap-3">
+                  <span aria-hidden="true" className="text-2xl leading-none">
+                    {achievement.icon}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="text-sm font-extrabold">{achievement.title}</h3>
+                      <span
+                        className={
+                          achievement.unlocked ? "badge badge-correct" : "muted text-xs"
+                        }
+                      >
+                        {achievement.unlocked
+                          ? "Terbuka"
+                          : `${achievement.current}/${achievement.target}`}
+                      </span>
+                    </div>
+                    <p className="muted mt-0.5 text-xs">{achievement.description}</p>
+                    {achievement.unlocked ? null : (
+                      <div
+                        className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--border)]"
+                        role="progressbar"
+                        aria-valuemin={0}
+                        aria-valuemax={achievement.target}
+                        aria-valuenow={achievement.current}
+                        aria-label={`Kemajuan ${achievement.title}`}
+                      >
+                        <div
+                          className="h-full rounded-full bg-[var(--primary)]"
+                          style={{ width: `${percent}%` }}
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </section>
 
@@ -192,6 +262,8 @@ export default async function ProfilePage() {
           </div>
         )}
       </section>
+
+      <DeleteAccountCard />
 
       <p className="muted mt-6 text-xs">
         Data yang disimpan hanya nama, email, avatar, dan skor permainan. Tidak ada iklan

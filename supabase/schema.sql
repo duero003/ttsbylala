@@ -46,6 +46,7 @@ create table if not exists public.profiles (
   display_name text not null check (char_length(display_name) between 1 and 20),
   avatar_url text,
   email text,
+  role text not null default 'user' check (role in ('user', 'owner', 'developer')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );

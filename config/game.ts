@@ -136,6 +136,7 @@ export const RATE_LIMITS = {
   check: 120,
   hint: 60,
   report: 10,
+  deleteAccount: 5,
 } as const;
 
 export const DAILY = {

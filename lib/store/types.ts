@@ -87,6 +87,10 @@ export interface Store {
   getSessionScore(sessionId: string): Promise<ScoreRecord | null>;
   getLeaderboard(query: LeaderboardQuery): Promise<LeaderboardResult>;
   getUserStats(userId: string, today: string): Promise<UserStats>;
+  /** Raw scores for a player; used for achievements and future history views. */
+  getUserScores(userId: string): Promise<ScoreRecord[]>;
+  /** Permanently remove a player's profile, sessions, scores, and reports. */
+  deleteUserData(userId: string): Promise<void>;
 
   getProfile(userId: string): Promise<ProfileRecord | null>;
   upsertProfile(input: {
