@@ -62,12 +62,27 @@ function activeClues(word: WordRecord) {
   return word.clues.filter((clue) => clue.active !== false && clue.clue.trim().length > 0);
 }
 
-function buildPool(
-  words: WordRecord[],
-  level: Level,
-  rng: Rng,
-  poolMultiplier: number,
-): WordRecord[] {
+interface PoolGroups {
+  eligible: WordRecord[];
+  groups: Record<1 | 2 | 3, WordRecord[]>;
+}
+
+/**
+ * The word bank is fixed for a level, so filter/sort it once and reuse it.
+ * Rebuilding these lists for every generation attempt dominated runtime once
+ * the bank grew past a few thousand words.
+ */
+const poolGroupsCache = new WeakMap<WordRecord[], Map<Level, PoolGroups>>();
+
+function poolGroupsFor(words: WordRecord[], level: Level): PoolGroups {
+  let byLevel = poolGroupsCache.get(words);
+  if (!byLevel) {
+    byLevel = new Map();
+    poolGroupsCache.set(words, byLevel);
+  }
+  const cached = byLevel.get(level);
+  if (cached) return cached;
+
   const cfg = LEVELS[level];
   const eligible = words
     .filter(
@@ -85,11 +100,36 @@ function buildPool(
     groups[difficulty].push(word);
   }
 
-  const shuffled: Record<1 | 2 | 3, WordRecord[]> = {
-    1: shuffle(groups[1], rng),
-    2: shuffle(groups[2], rng),
-    3: shuffle(groups[3], rng),
-  };
+  const result = { eligible, groups };
+  byLevel.set(level, result);
+  return result;
+}
+
+/** Draw `count` distinct items without shuffling the whole group. */
+function sampleDistinct(items: WordRecord[], count: number, rng: Rng): WordRecord[] {
+  if (count <= 0) return [];
+  if (count >= items.length) return items.slice();
+  const picked: WordRecord[] = [];
+  const used = new Set<number>();
+  let guard = 0;
+  while (picked.length < count && guard < count * 20) {
+    guard++;
+    const index = Math.floor(rng() * items.length);
+    if (used.has(index)) continue;
+    used.add(index);
+    picked.push(items[index]);
+  }
+  return picked;
+}
+
+function buildPool(
+  words: WordRecord[],
+  level: Level,
+  rng: Rng,
+  poolMultiplier: number,
+): WordRecord[] {
+  const cfg = LEVELS[level];
+  const { eligible, groups } = poolGroupsFor(words, level);
 
   const targetPoolSize = Math.min(
     eligible.length,
@@ -105,24 +145,25 @@ function buildPool(
   };
 
   for (const difficulty of [1, 2, 3] as const) {
-    for (const word of shuffled[difficulty]) {
-      if (chosen.length >= targetPoolSize) break;
-      if (chosen.filter((w) => w.difficulty === difficulty).length >= desired[difficulty]) break;
-      if (chosenIds.has(word.id)) continue;
+    const remaining = targetPoolSize - chosen.length;
+    if (remaining <= 0) break;
+    const take = Math.min(desired[difficulty], groups[difficulty].length, remaining);
+    for (const word of sampleDistinct(groups[difficulty], take, rng)) {
       chosen.push(word);
       chosenIds.add(word.id);
     }
   }
 
-  // Fill any remainder (short groups, rounding) from the full shuffled bank.
-  const remainder = shuffle(
-    eligible.filter((word) => !chosenIds.has(word.id)),
-    rng,
-  );
-  for (const word of remainder) {
-    if (chosen.length >= targetPoolSize) break;
+  // Fill any remainder (short groups, rounding) from the full pool.
+  let missing = targetPoolSize - chosen.length;
+  let guard = 0;
+  while (missing > 0 && guard < targetPoolSize * 4) {
+    guard++;
+    const word = eligible[Math.floor(rng() * eligible.length)];
+    if (!word || chosenIds.has(word.id)) continue;
     chosen.push(word);
     chosenIds.add(word.id);
+    missing--;
   }
 
   return shuffle(chosen, rng);
@@ -222,9 +263,21 @@ interface Candidate {
   crossings: number;
 }
 
+function indexByLetter(pool: WordRecord[]): Map<string, WordRecord[]> {
+  const index = new Map<string, WordRecord[]>();
+  for (const word of pool) {
+    for (const letter of new Set(word.word)) {
+      const list = index.get(letter) ?? [];
+      list.push(word);
+      index.set(letter, list);
+    }
+  }
+  return index;
+}
+
 function findBestPlacements(
   state: GridState,
-  pool: WordRecord[],
+  byLetter: Map<string, WordRecord[]>,
   weights: { directionBias: number; lengthWeight: number },
 ): Candidate[] {
   const { size, grid, across, down } = state;
@@ -240,7 +293,7 @@ function findBestPlacements(
       const canCrossDown = across[r][c] && !down[r][c];
       if (!canCrossAcross && !canCrossDown) continue;
 
-      for (const word of pool) {
+      for (const word of byLetter.get(letter) ?? []) {
         if (state.usedIds.has(word.id)) continue;
         const value = word.word;
 
@@ -301,6 +354,7 @@ function buildAttempt(
   const cfg = LEVELS[level];
   const rng = createRng(`${seed}#${attempt}`);
   const pool = buildPool(words, level, rng, poolMultiplier);
+  const byLetter = indexByLetter(pool);
   const target = randomInt(cfg.targetMin, cfg.targetMax, rng);
   const state = createGrid(cfg.size);
 
@@ -317,7 +371,7 @@ function buildAttempt(
   let guard = 0;
   while (state.placements.length < target && guard < cfg.size * 8) {
     guard++;
-    const best = findBestPlacements(state, pool, weights);
+    const best = findBestPlacements(state, byLetter, weights);
     if (best.length === 0) break;
     const chosen = best[Math.floor(rng() * best.length)];
     applyPlacement(
@@ -648,12 +702,14 @@ export function generatePuzzle(
     poolMultiplier?: number;
     directionBias?: number;
     lengthWeight?: number;
+    timeBudgetMs?: number;
   } = {},
 ): GenerateResult {
   const cfg = LEVELS[level];
   const now = options.now ?? (() => Date.now());
   const started = now();
   const maxAttempts = options.maxAttempts ?? GENERATOR.maxAttempts;
+  const timeBudgetMs = options.timeBudgetMs ?? GENERATOR.timeBudgetMs;
   const poolMultiplier = options.poolMultiplier ?? GENERATOR.poolMultiplier;
   const weights = {
     directionBias: options.directionBias ?? 0,
@@ -683,6 +739,7 @@ export function generatePuzzle(
       bestAttempt = attempt;
     }
     if (info.gatePassed) break;
+    if (now() - started >= timeBudgetMs) break;
   }
 
   const state = best ?? createGrid(cfg.size);

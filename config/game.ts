@@ -85,9 +85,11 @@ export const LEVELS: Record<Level, LevelConfig> = {
 };
 
 export const GENERATOR = {
-  // 40 attempts keeps the quality gate at 100/100 on the current word bank
-  // while staying well under the 2 s generation budget.
+  // Up to 40 attempts, but stop once the time budget is spent so a single
+  // puzzle never blocks the request for long.
   maxAttempts: 40,
+  /** Stop starting new attempts after this many milliseconds. */
+  timeBudgetMs: 1500,
   /** Candidate pool multiplier relative to the level's target maximum. */
   poolMultiplier: 6,
   quality: {
