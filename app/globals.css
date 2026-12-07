@@ -860,6 +860,21 @@ body:has(.play-screen) nav[aria-label="Navigasi bawah"] {
   opacity: 0.6;
 }
 
+.clue-style {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  vertical-align: 1px;
+}
+
 .clue-item .clue-number {
   flex: none;
   min-width: 22px;

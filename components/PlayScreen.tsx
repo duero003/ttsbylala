@@ -79,6 +79,12 @@ function entryKeys(entry: Pick<ClientEntry, "row" | "col" | "direction" | "lengt
 const directionLabel = (direction: Direction) =>
   direction === "across" ? "Mendatar" : "Menurun";
 
+const clueStyleLabel = (style: ClientEntry["clueStyle"]): string | null => {
+  if (style === "sinonim") return "Sinonim";
+  if (style === "jenaka") return "Jenaka";
+  return null;
+};
+
 export function PlayScreen({ initial }: { initial: ClientSession }) {
   const router = useRouter();
   const { layout, sessionId } = initial;
@@ -996,6 +1002,11 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
             <span className="min-w-0 flex-1">
               <span className="block text-[11px] font-bold uppercase tracking-wide text-[var(--muted)]">
                 {directionLabel(activeDirection)}
+                {activeEntry && clueStyleLabel(activeEntry.clueStyle) ? (
+                  <span className="clue-style ml-2">
+                    {clueStyleLabel(activeEntry.clueStyle)}
+                  </span>
+                ) : null}
               </span>
               <span className="block truncate text-sm font-semibold">
                 {activeEntry?.clueText ?? "Pilih kotak untuk melihat petunjuk"}
@@ -1301,7 +1312,12 @@ function ClueList({
               aria-current={isActive ? "true" : undefined}
             >
               <span className="clue-number">{entry.number}</span>
-              <span className="clue-text">{entry.clueText}</span>
+              <span className="clue-text">
+                {clueStyleLabel(entry.clueStyle) ? (
+                  <span className="clue-style">{clueStyleLabel(entry.clueStyle)}</span>
+                ) : null}
+                {entry.clueText}
+              </span>
             </button>
             <button
               type="button"

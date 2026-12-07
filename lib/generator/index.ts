@@ -6,6 +6,7 @@ import {
   type Level,
 } from "@/config/game";
 import type { FullEntry, SafeLayout, Solution, WordRecord } from "@/lib/types";
+import { activeClues, chooseClue, clueStyleOf, isStyleVariant } from "./clues";
 import { createRng, randomInt, shuffle, type Rng } from "./rng";
 
 export type { Rng } from "./rng";
@@ -58,13 +59,10 @@ export function isValidWord(word: string, levelMaxLength?: number): boolean {
   );
 }
 
-function activeClues(word: WordRecord) {
-  return word.clues.filter((clue) => clue.active !== false && clue.clue.trim().length > 0);
-}
-
 interface PoolGroups {
   eligible: WordRecord[];
   groups: Record<1 | 2 | 3, WordRecord[]>;
+  variants: WordRecord[];
 }
 
 /**
@@ -100,7 +98,8 @@ function poolGroupsFor(words: WordRecord[], level: Level): PoolGroups {
     groups[difficulty].push(word);
   }
 
-  const result = { eligible, groups };
+  const variants = eligible.filter(isStyleVariant);
+  const result = { eligible, groups, variants };
   byLevel.set(level, result);
   return result;
 }
@@ -129,7 +128,7 @@ function buildPool(
   poolMultiplier: number,
 ): WordRecord[] {
   const cfg = LEVELS[level];
-  const { eligible, groups } = poolGroupsFor(words, level);
+  const { eligible, groups, variants } = poolGroupsFor(words, level);
 
   const targetPoolSize = Math.min(
     eligible.length,
@@ -164,6 +163,19 @@ function buildPool(
     chosen.push(word);
     chosenIds.add(word.id);
     missing--;
+  }
+
+  // Reserve room for words that carry synonym/joke clues so the style mix is
+  // visible in every puzzle, not just when the random pool happens to include
+  // one. These are extra candidates, not extra placements.
+  const reserve = Math.min(
+    GENERATOR.styleVariantPoolMax,
+    Math.max(4, Math.round(targetPoolSize * GENERATOR.styleVariantPoolRatio)),
+  );
+  for (const word of sampleDistinct(variants, Math.min(reserve, variants.length), rng)) {
+    if (chosenIds.has(word.id)) continue;
+    chosen.push(word);
+    chosenIds.add(word.id);
   }
 
   return shuffle(chosen, rng);
@@ -614,6 +626,7 @@ function numberPlacements(placements: Placement[]): FullEntry[] {
       clueId: clue?.id ?? 0,
       wordId: placement.word.id,
       clueText: clue?.clue ?? "",
+      clueStyle: clue ? clueStyleOf(clue) : "definisi",
     };
   });
 }
@@ -621,10 +634,14 @@ function numberPlacements(placements: Placement[]): FullEntry[] {
 function chooseClues(entries: FullEntry[], wordsById: Map<number, WordRecord>, rng: Rng): FullEntry[] {
   return entries.map((entry) => {
     const word = wordsById.get(entry.wordId);
-    const clues = word ? activeClues(word) : [];
-    if (clues.length === 0) return entry;
-    const clue = clues[Math.floor(rng() * clues.length)];
-    return { ...entry, clueId: clue.id, clueText: clue.clue };
+    const clue = word ? chooseClue(word, rng) : null;
+    if (!clue) return entry;
+    return {
+      ...entry,
+      clueId: clue.id,
+      clueText: clue.clue,
+      clueStyle: clueStyleOf(clue),
+    };
   });
 }
 
@@ -646,7 +663,7 @@ function buildLayout(size: number, entries: FullEntry[], grid: (string | null)[]
     entries: entries
       .slice()
       .sort((a, b) => a.number - b.number || (a.direction === "across" ? -1 : 1))
-      .map(({ number, direction, row, col, length, clueId, wordId, clueText }) => ({
+      .map(({ number, direction, row, col, length, clueId, wordId, clueText, clueStyle }) => ({
         number,
         direction,
         row,
@@ -655,6 +672,7 @@ function buildLayout(size: number, entries: FullEntry[], grid: (string | null)[]
         clueId,
         wordId,
         clueText,
+        clueStyle,
       })),
   };
 }

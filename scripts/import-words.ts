@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { createClient } from "@supabase/supabase-js";
-import { MAX_WORD_LENGTH, MIN_WORD_LENGTH } from "../config/game";
+import { MAX_WORD_LENGTH, MIN_WORD_LENGTH, type ClueStyle } from "../config/game";
 import { parseCsv, validateWordCsv, groupRowsByWord } from "../lib/words/csv";
 import { loadWordBankFromCsv } from "../lib/words/load";
 
@@ -33,6 +33,7 @@ interface WordRow {
   clue: string;
   difficulty: number;
   category: string;
+  style: ClueStyle;
 }
 
 async function importToSupabase(
@@ -81,26 +82,41 @@ async function importToSupabase(
     if (!data || data.length < 1000) break;
   }
 
-  const existingClues = new Set<string>();
+  // Existing clues keep their `active` flag (a moderator may have disabled
+  // one), but a changed style is refreshed. New clues are inserted normally.
+  const existingClues = new Map<string, { id: number; style: string }>();
   for (let from = 0; ; from += 1000) {
     const { data, error } = await supabase
       .from("word_clues")
-      .select("word_id,clue")
+      .select("id,word_id,clue,style")
       .range(from, from + 999);
     if (error) throw error;
     for (const row of data ?? []) {
-      existingClues.add(`${row.word_id}\u0000${row.clue}`);
+      existingClues.set(`${row.word_id}\u0000${row.clue}`, {
+        id: Number(row.id),
+        style: String(row.style),
+      });
     }
     if (!data || data.length < 1000) break;
   }
 
-  const clueRows: Array<{ word_id: number; clue: string; active: boolean }> = [];
+  const clueRows: Array<{ word_id: number; clue: string; style: ClueStyle; active: boolean }> = [];
+  const styleUpdates: Array<{ id: number; style: ClueStyle }> = [];
   for (const [word, rows] of groups.entries()) {
     const wordId = idByWord.get(word);
     if (!wordId) throw new Error(`Kata ${word} tidak ditemukan setelah upsert.`);
     for (const row of rows) {
-      if (existingClues.has(`${wordId}\u0000${row.clue}`)) continue;
-      clueRows.push({ word_id: wordId, clue: row.clue, active: true });
+      const existing = existingClues.get(`${wordId}\u0000${row.clue}`);
+      if (existing) {
+        if (existing.style !== row.style) styleUpdates.push({ id: existing.id, style: row.style });
+        continue;
+      }
+      clueRows.push({
+        word_id: wordId,
+        clue: row.clue,
+        style: row.style,
+        active: true,
+      });
     }
   }
 
@@ -112,7 +128,15 @@ async function importToSupabase(
     if (error) throw error;
   }
 
-  console.log(`Selesai: ${wordRows.length} kata dan ${clueRows.length} petunjuk baru.`);
+  for (let index = 0; index < styleUpdates.length; index += 500) {
+    const batch = styleUpdates.slice(index, index + 500);
+    const { error } = await supabase.from("word_clues").upsert(batch, { onConflict: "id" });
+    if (error) throw error;
+  }
+
+  console.log(
+    `Selesai: ${wordRows.length} kata, ${clueRows.length} petunjuk baru, ${styleUpdates.length} gaya diperbarui.`,
+  );
 }
 
 function importToLocal(groups: Map<string, WordRow[]>, dryRun: boolean): void {
@@ -182,6 +206,7 @@ async function main() {
         clue: row.clue,
         difficulty: row.difficulty,
         category: row.category,
+        style: row.style,
       })),
     );
   }

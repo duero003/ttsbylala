@@ -69,3 +69,10 @@ Kolom `profiles.role` (`user`/`owner`/`developer`) menjadi sumber utama. `OWNER_
 ## 17. Tes dijalankan berurutan
 
 Suite generator menjalankan ratusan puzzle terhadap bank 5.198 kata dan memakan puluhan detik. Jika dijalankan paralel dengan file lain, kanal RPC Vitest (batas 60 detik) timeout. `fileParallelism: false` membuat `npm test` stabil tanpa mengurangi jumlah seed.
+## 18. Gaya petunjuk: definisi, sinonim, jenaka
+
+PRD meminta campuran definisi standar, sinonim, dan sedikit clue jenaka. Gaya disimpan per baris di \word_clues.style\ (dan kolom \style\ opsional di \data/words.csv\). Baris lama otomatis dianggap \definisi\, sehingga migrasi tidak memaksa penulisan ulang 5.198 kata. Generator memilih gaya lewat RNG yang di-seed, lalu jatuh ke definisi bila kata itu tidak punya clue bergaya. Definisi tetap mayoritas; sinonim dan jenaka hanya bumbu.
+
+## 19. Kolam kandidat menyisakan kata bergaya
+
+Agar clue sinonim/jenaka benar-benar muncul (bukan hanya saat acak kebetulan), generator menambahkan sejumlah kata bergaya ke kolam kandidat sebagai ekstra, bukan sebagai slot wajib. Karena kandidat ekstra tidak menambah jumlah penempatan, kepadatan dan gerbang kualitas tidak berubah.

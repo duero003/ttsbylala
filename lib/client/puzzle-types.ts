@@ -1,4 +1,4 @@
-import type { Level } from "@/config/game";
+import type { ClueStyle, Level } from "@/config/game";
 import type { Direction } from "@/lib/types";
 
 export interface ClientEntry {
@@ -10,6 +10,7 @@ export interface ClientEntry {
   clueId: number;
   wordId: number;
   clueText: string;
+  clueStyle?: ClueStyle;
 }
 
 export interface ClientLayout {

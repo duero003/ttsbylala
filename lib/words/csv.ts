@@ -1,3 +1,5 @@
+import { isClueStyle, type ClueStyle } from "@/config/game";
+
 export interface ParsedCsv {
   headers: string[];
   rows: Array<{ values: Record<string, string>; line: number }>;
@@ -86,6 +88,7 @@ export interface WordCsvRow {
   clue: string;
   difficulty: number;
   category: string;
+  style: ClueStyle;
   line: number;
 }
 
@@ -131,8 +134,22 @@ export function validateWordCsv(
     const clue = values.clue ?? "";
     const difficultyText = values.difficulty ?? "";
     const category = values.category ?? "";
+    const styleText = (values.style ?? "").trim().toLowerCase();
 
     let rowValid = true;
+    let style: ClueStyle = "definisi";
+    if (styleText) {
+      if (isClueStyle(styleText)) {
+        style = styleText;
+      } else {
+        issues.push({
+          line,
+          word,
+          message: "Gaya petunjuk harus definisi, sinonim, atau jenaka.",
+        });
+        rowValid = false;
+      }
+    }
     if (!/^[A-Z]+$/.test(word)) {
       issues.push({ line, word, message: "Kata harus hanya berisi huruf A-Z kapital." });
       rowValid = false;
@@ -181,7 +198,7 @@ export function validateWordCsv(
     seenPairs.add(pairKey);
 
     if (rowValid) {
-      rows.push({ word, clue, difficulty, category, line });
+      rows.push({ word, clue, difficulty, category, style, line });
     }
   }
 

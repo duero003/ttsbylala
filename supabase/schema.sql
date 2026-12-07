@@ -25,6 +25,8 @@ create table if not exists public.word_clues (
   id bigserial primary key,
   word_id bigint not null references public.words (id) on delete cascade,
   clue text not null check (char_length(clue) between 1 and 80),
+  style text not null default 'definisi'
+    check (style in ('definisi', 'sinonim', 'jenaka')),
   active boolean not null default true,
   created_at timestamptz not null default now(),
   unique (word_id, clue)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GENERATOR, LEVELS, LEVEL_ORDER } from "@/config/game";
+import { CLUE_STYLE_IDS, GENERATOR, LEVELS, LEVEL_ORDER } from "@/config/game";
 import { generatePuzzle, isValidWord } from "@/lib/generator";
 import { loadWordBankFromCsv } from "@/lib/words/load";
 import type { GenerateResult } from "@/lib/generator";
@@ -34,6 +34,7 @@ function expectValidPuzzle(result: GenerateResult, level: keyof typeof LEVELS) {
   for (const entry of solution.entries) {
     expect(isValidWord(entry.word)).toBe(true);
     expect(entry.clueText.trim().length).toBeGreaterThan(0);
+    expect(CLUE_STYLE_IDS).toContain(entry.clueStyle ?? "definisi");
     expect(entry.number).toBeGreaterThan(0);
 
     for (let i = 0; i < entry.length; i++) {

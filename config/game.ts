@@ -8,6 +8,15 @@ export const LEVEL_IDS = ["mudah", "sedang", "sulit", "mini7", "mini9"] as const
 
 export type Level = (typeof LEVEL_IDS)[number];
 
+/** Clue voice: plain definition, synonym, or a light-hearted joke clue. */
+export const CLUE_STYLE_IDS = ["definisi", "sinonim", "jenaka"] as const;
+
+export type ClueStyle = (typeof CLUE_STYLE_IDS)[number];
+
+export function isClueStyle(value: unknown): value is ClueStyle {
+  return value === "definisi" || value === "sinonim" || value === "jenaka";
+}
+
 export interface LevelConfig {
   label: string;
   size: number;
@@ -103,7 +112,24 @@ export const GENERATOR = {
     minDoubleCrossRatio: 0.5,
     minDensity: 0.4,
   },
+  /**
+   * Words with a stylised clue can be nudged into the candidate pool so every
+   * puzzle has a realistic chance to show a synonym or joke clue.
+   */
+  styleVariantPoolRatio: 0.15,
+  styleVariantPoolMax: 32,
 } as const;
+
+/**
+ * Desired distribution of clue styles. Definitions stay dominant; synonyms
+ * and jokes are seasoning. The generator falls back to a definition when the
+ * chosen word has no clue in the requested style.
+ */
+export const CLUE_STYLE_MIX: Record<ClueStyle, number> = {
+  definisi: 0.5,
+  sinonim: 0.4,
+  jenaka: 0.1,
+};
 
 /** Daily puzzle cap for mini modes. */
 export const MINI_SCORED_PER_DAY = 5;

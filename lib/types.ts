@@ -1,10 +1,11 @@
-import type { Level } from "@/config/game";
+import type { ClueStyle, Level } from "@/config/game";
 
 export type Direction = "across" | "down";
 
 export interface ClueRecord {
   id: number;
   clue: string;
+  style?: ClueStyle;
   active?: boolean;
 }
 
@@ -28,6 +29,7 @@ export interface FullEntry {
   clueId: number;
   wordId: number;
   clueText: string;
+  clueStyle?: ClueStyle;
 }
 
 /** Entry shape sent to the browser: the answer is deliberately absent. */
@@ -40,6 +42,7 @@ export interface SafeEntry {
   clueId: number;
   wordId: number;
   clueText: string;
+  clueStyle?: ClueStyle;
 }
 
 export interface Solution {

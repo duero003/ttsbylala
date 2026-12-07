@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { MAX_WORD_LENGTH, MIN_WORD_LENGTH, type Level } from "@/config/game";
+import { MAX_WORD_LENGTH, MIN_WORD_LENGTH, type ClueStyle, type Level } from "@/config/game";
 import type { WordRecord } from "@/lib/types";
 import { groupRowsByWord, parseCsv, validateWordCsv } from "./csv";
 
@@ -42,7 +42,12 @@ export function loadWordBankFromCsv(file = defaultWordBankPath()): WordRecord[] 
     difficulty: (rows[0].difficulty || 1) as 1 | 2 | 3,
     category: rows[0].category || "umum",
     active: true,
-    clues: rows.map((row) => ({ id: clueId++, clue: row.clue, active: true })),
+    clues: rows.map((row) => ({
+      id: clueId++,
+      clue: row.clue,
+      style: row.style,
+      active: true,
+    })),
   }));
 }
 
@@ -51,6 +56,7 @@ export interface RawWordClue {
   clue: string;
   difficulty: number;
   category: string;
+  style: ClueStyle;
 }
 
 export function loadRawWordClues(file = defaultWordBankPath()): RawWordClue[] {
@@ -65,11 +71,12 @@ export function loadRawWordClues(file = defaultWordBankPath()): RawWordClue[] {
       `Word bank has ${result.issues.length} invalid row(s); run "npm run words:validate".`,
     );
   }
-  return result.rows.map(({ word, clue, difficulty, category }) => ({
+  return result.rows.map(({ word, clue, difficulty, category, style }) => ({
     word,
     clue,
     difficulty,
     category,
+    style,
   }));
 }
 

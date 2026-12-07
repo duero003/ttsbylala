@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_WORD_LENGTH, MIN_WORD_LENGTH } from "@/config/game";
+import { CLUE_STYLE_IDS, MAX_WORD_LENGTH, MIN_WORD_LENGTH } from "@/config/game";
 import { loadRawWordClues, loadWordBankFromCsv } from "@/lib/words/load";
 import { parseCsv, validateWordCsv } from "@/lib/words/csv";
 
@@ -20,9 +20,11 @@ describe("word bank", () => {
       expect(row.clue.trim().length).toBeGreaterThan(0);
       expect([1, 2, 3]).toContain(row.difficulty);
       expect(row.category.trim().length).toBeGreaterThan(0);
+      expect(CLUE_STYLE_IDS).toContain(row.style);
       expect(row.clue.toUpperCase()).not.toContain(row.word);
       expect(row.clue).not.toMatch(/\(\s*\d+\s*huruf\s*\)/i);
     }
+    expect(rows.filter((row) => row.style !== "definisi").length).toBeGreaterThanOrEqual(100);
   });
 
   it("honours CSV quoting, commas, and escaped quotes", () => {
@@ -47,5 +49,29 @@ describe("word bank", () => {
     expect(result.issues.some((issue) => issue.message.includes("memuat jawabannya"))).toBe(
       true,
     );
+  });
+
+  it("rejects unknown clue styles", () => {
+    const parsed = parseCsv(
+      "word,clue,difficulty,category,style\nBUKU,Benda untuk dibaca,1,umum,puisi\n",
+    );
+    const result = validateWordCsv(parsed, {
+      minLength: MIN_WORD_LENGTH,
+      maxLength: MAX_WORD_LENGTH,
+    });
+    expect(result.valid).toBe(false);
+    expect(result.issues.some((issue) => issue.message.includes("Gaya petunjuk"))).toBe(true);
+  });
+
+  it("defaults a missing style column to definitions", () => {
+    const parsed = parseCsv(
+      "word,clue,difficulty,category\nBUKU,Benda untuk dibaca,1,umum\n",
+    );
+    const result = validateWordCsv(parsed, {
+      minLength: MIN_WORD_LENGTH,
+      maxLength: MAX_WORD_LENGTH,
+    });
+    expect(result.valid).toBe(true);
+    expect(result.rows[0].style).toBe("definisi");
   });
 });

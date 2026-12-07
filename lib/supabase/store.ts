@@ -8,7 +8,7 @@ import type {
 } from "@/lib/types";
 import { buildLeaderboardRows, computeUserStats } from "@/lib/scoring/stats";
 import { jakartaDate, jakartaDayRange, jakartaWeekRange } from "@/lib/time";
-import { MINI_SCORED_PER_DAY } from "@/config/game";
+import { MINI_SCORED_PER_DAY, isClueStyle } from "@/config/game";
 import { normalizeRole } from "@/config/roles";
 import { getAdminClient } from "./admin";
 import type {
@@ -38,7 +38,11 @@ function mapWord(row: Record<string, unknown>): WordRecord {
     clues: clues
       .map((clue) => clue as Record<string, unknown>)
       .filter((clue) => clue.active !== false)
-      .map((clue) => ({ id: Number(clue.id), clue: String(clue.clue) })),
+      .map((clue) => ({
+        id: Number(clue.id),
+        clue: String(clue.clue),
+        style: isClueStyle(clue.style) ? clue.style : "definisi",
+      })),
   };
 }
 
@@ -65,7 +69,7 @@ export const supabaseStore: Store = {
   async getWordBank() {
     const { data, error } = await client()
       .from("words")
-      .select("id,word,length,difficulty,category,active,word_clues(id,clue,active)")
+      .select("id,word,length,difficulty,category,active,word_clues(id,clue,style,active)")
       .eq("active", true)
       .order("id", { ascending: true });
     if (error) throw error;

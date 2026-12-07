@@ -45,14 +45,17 @@ npm run import:words
 Format CSV:
 
 ```csv
-word,clue,difficulty,category
-BUKU,"Benda yang diaplikasi untuk membaca",1,umum
+word,clue,difficulty,category,style
+BUKU,"Benda yang berisi lembaran untuk dibaca",1,umum,definisi
+BUKU,"Pustaka",1,umum,sinonim
+BUKU,"Tebalnya berbanding lurus dengan alasan tidak dibaca",1,umum,jenaka
 ```
 
 - `word`: huruf A-Z kapital, panjang 3-10
 - `clue`: petunjuk Indonesia, maksimal 80 karakter, tidak boleh mengandung jawaban
 - `difficulty`: 1 (umum), 2 (sedang), 3 (sulit)
 - `category`: `umum` untuk sekarang
+- `style`: `definisi` (bawaan), `sinonim`, atau `jenaka`. Satu kata boleh punya beberapa baris dengan gaya berbeda; generator memilih definisi sebagai mayoritas dan menyisipkan sinonim/jenaka sesekali. Jika kolom dikosongkan, dianggap `definisi`.
 
 ### Testing
 
@@ -98,7 +101,8 @@ npm run words:validate
 
 Lihat `supabase/schema.sql` untuk tabel, kebijakan RLS, trigger, dan view.
 Untuk database yang sudah berjalan, terapkan migrasi berurutan:
-`supabase/migration-v1.1.sql` lalu `supabase/migration-v1.2.sql` (kolom `profiles.role`).
+`supabase/migration-v1.1.sql`, `supabase/migration-v1.2.sql` (kolom `profiles.role`),
+lalu `supabase/migration-v1.3.sql` (kolom `word_clues.style`).
 
 ## Pengembangan lebih lanjut
 

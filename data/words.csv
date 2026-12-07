@@ -1,4 +1,4 @@
-﻿word,clue,difficulty,category
+word,clue,difficulty,category,style
 KUCING,"Hewan peliharaan berkumis yang suka mengeong",1,"umum"
 ANJING,"Hewan penjaga rumah yang menggonggong",1,"umum"
 KUDA,"Hewan berkaki empat yang biasa ditunggangi",1,"umum"
@@ -5197,3 +5197,233 @@ TIMPANG,"Tidak seimbang; ada kekurangan (ada cela); berat sebelah.",3,"umum"
 OSILATOR,"Alat yang menghasilkan osilasi listrik (seperti generator berfrekuensi radio).",3,"umum"
 GOSPEL,"Nyanyian atau lagu gerejawi.",3,"umum"
 SUNGSANG,"Kaki di bawah, kepala di atas (tentang posisi bayi yang hendak lahir).",3,"umum"
+ADIK,"Sosok yang dulu suka memakai baju bekasmu",1,"umum",jenaka
+AKAL,"Nalar",1,"umum",sinonim
+AKAL,"Senjata utama saat dompet menipis",1,"umum",jenaka
+AKAR,"Bagian tumbuhan yang tak pernah terlihat di foto bunga",1,"umum",jenaka
+ALAM,"Jagat",1,"umum",sinonim
+ALAM,"Rumah paling luas yang tak punya kode pos",1,"umum",jenaka
+ALAT,"Perkakas",1,"umum",sinonim
+ALAT,"Tanpa ini, tukang bengkel cuma bisa ngobrol",1,"umum",jenaka
+AMAN,"Tenteram",1,"umum",sinonim
+AMAN,"Status yang diidamkan saat naik ojek malam",1,"umum",jenaka
+ANAK,"Makhluk kecil yang hobi bertanya 'kenapa' terus",1,"umum",jenaka
+ANEH,"Ajaib",1,"umum",sinonim
+ANEH,"Kata yang sering dipakai melihat tingkah teman sendiri",1,"umum",jenaka
+API,"Nyala",1,"umum",sinonim
+API,"Teman terbaik tukang las, musuh terbesar pemadam",1,"umum",jenaka
+APEL,"Buah yang katanya menjauhkan dokter, tapi dokter juga makan",1,"umum",jenaka
+ARUS,"Aliran",1,"umum",sinonim
+ARUS,"Penyebab renang di pantai bisa berubah jadi drama",1,"umum",jenaka
+ASAM,"Kecut",1,"umum",sinonim
+ASAM,"Rasa yang bikin mata ikut merem",1,"umum",jenaka
+ASIN,"Rasa yang bikin cepat haus",1,"umum",jenaka
+ATAP,"Bubungan",1,"umum",sinonim
+ATAP,"Bagian rumah yang paling jarang dibersihkan",1,"umum",jenaka
+AYAH,"Bapak",1,"umum",sinonim
+AYAH,"Sosok yang katanya tidak punya favorit, tapi selalu bela adik",1,"umum",jenaka
+AYAM,"Hewan yang bangun lebih pagi dari semua orang",1,"umum",jenaka
+BACA,"Kegiatan yang katanya membuka jendela dunia",1,"umum",jenaka
+BAGI,"Kata yang sering hilang saat menghitung uang bersama",1,"umum",jenaka
+BAHU,"Pundak",1,"umum",sinonim
+BAHU,"Tempat yang sering dipinjam untuk menangis",1,"umum",jenaka
+BAIK,"Lawan kata buruk, kata guru",1,"umum",jenaka
+BAJU,"Pakaian",1,"umum",sinonim
+BAJU,"Barang yang katanya banyak, tapi tetap 'tidak ada yang dipakai'",1,"umum",jenaka
+BARU,"Status barang yang bikin dompet langsung menyesal",1,"umum",jenaka
+BATU,"Benda yang katanya bisa jadi gunting dalam permainan tangan",1,"umum",jenaka
+BIBI,"Makcik",1,"umum",sinonim
+BIBI,"Sosok yang selalu punya kabar terbaru satu kampung",1,"umum",jenaka
+BIJI,"Benih",2,"umum",sinonim
+BIJI,"Bagian buah yang sering dibuang, padahal calon pohon",2,"umum",jenaka
+BIRU,"Warna yang katanya bikin kelihatan lebih tenang",1,"umum",jenaka
+BISA,"Mampu",1,"umum",sinonim
+BISA,"Kata yang sering diucapkan sebelum 'tapi'",1,"umum",jenaka
+BOLA,"Benda yang paling diperebutkan di lapangan",1,"umum",jenaka
+BUAH,"Bagian tumbuhan yang paling difavoritkan monyet",1,"umum",jenaka
+BUKU,"Pustaka",1,"umum",sinonim
+BUKU,"Benda yang tebalnya berbanding lurus dengan alasan tidak dibaca",1,"umum",jenaka
+BUMI,"Dunia",1,"umum",sinonim
+BUMI,"Satu-satunya planet yang punya layanan pesan antar",1,"umum",jenaka
+BUNGA,"Kembang",1,"umum",sinonim
+BUNGA,"Hadiah yang paling cepat kehilangan pesonanya",1,"umum",jenaka
+BUTA,"Tunanetra",1,"umum",sinonim
+BUTA,"Kondisi yang bikin huruf kecil jadi tidak penting",1,"umum",jenaka
+CARA,"Metode",1,"umum",sinonim
+CARA,"Sesuatu yang katanya lebih penting dari hasil",1,"umum",jenaka
+CAT,"Pewarna",1,"umum",sinonim
+CAT,"Bahan yang membuat tembok kelihatan baru, tapi baju jadi korban",1,"umum",jenaka
+COBA,"Kata yang sering mendahului 'dulu, nanti kapok'",1,"umum",jenaka
+CUCU,"Sosok yang paling ditunggu saat lebaran",1,"umum",jenaka
+CURI,"Perbuatan yang diawali 'pinjam sebentar' dan berakhir di kantor polisi",1,"umum",jenaka
+DADA,"Bagian tubuh yang paling sering ditepuk saat berjanji",1,"umum",jenaka
+DAUN,"Bagian tumbuhan yang paling suka berguguran tanpa izin",1,"umum",jenaka
+DEBU,"Duli",1,"umum",sinonim
+DEBU,"Musuh utama kain pel dan penderita alergi",1,"umum",jenaka
+DEKAT,"Hampir",1,"umum",sinonim
+DEKAT,"Status hubungan yang sering salah diartikan",1,"umum",jenaka
+DESA,"Kampung",1,"umum",sinonim
+DESA,"Tempat yang katanya lebih tenang, tapi gosipnya lebih cepat",1,"umum",jenaka
+DUDUK,"Kegiatan yang katanya bikin badan makin lelah kalau kelamaan",1,"umum",jenaka
+EKOR,"Buntut",1,"umum",sinonim
+EKOR,"Bagian hewan yang sering jadi tempat menempel stiker lucu",1,"umum",jenaka
+EMAS,"Benda yang katanya tabungan paling aman, tapi sering hilang di rumah",1,"umum",jenaka
+ENAK,"Lezat",1,"umum",sinonim
+ENAK,"Kata yang bikin porsi nasi bertambah tanpa sadar",1,"umum",jenaka
+GAJI,"Upah",1,"umum",sinonim
+GAJI,"Uang yang datangnya lama, perginya cepat",1,"umum",jenaka
+GIGI,"Bagian tubuh yang paling sering jadi bintang iklan",1,"umum",jenaka
+GILA,"Sinting",1,"umum",sinonim
+GILA,"Kata yang sering dipakai saat melihat harga tiket konser",1,"umum",jenaka
+GURU,"Pengajar",1,"umum",sinonim
+GURU,"Pahlawan tanpa tanda jasa, tapi tugasnya tetap menumpuk",1,"umum",jenaka
+HARI,"Satuan waktu yang paling sering dikeluhkan kecepatannya",1,"umum",jenaka
+HATI,"Organ yang sering disebut saat patah, padahal bukan yang terluka",1,"umum",jenaka
+HIJAU,"Warna yang katanya menenangkan mata",1,"umum",jenaka
+HITAM,"Legam",1,"umum",sinonim
+HITAM,"Warna yang katanya membuat tubuh terlihat lebih ramping",1,"umum",jenaka
+IBU,"Emak",1,"umum",sinonim
+IBU,"Sosok yang paling cepat tahu kalau kamu sedang berbohong",1,"umum",jenaka
+IKAN,"Hewan yang katanya tidak bisa memanjat pohon",1,"umum",jenaka
+IKUT,"Turut",1,"umum",sinonim
+IKUT,"Kata yang sering diucapkan teman saat kamu punya makanan",1,"umum",jenaka
+ILMU,"Pengetahuan",1,"umum",sinonim
+ILMU,"Sesuatu yang katanya bisa dituntut, tapi tidak bisa dibeli",1,"umum",jenaka
+INDAH,"Elok",1,"umum",sinonim
+INDAH,"Kata yang sering muncul sebelum 'tapi...'",1,"umum",jenaka
+JAM,"Arloji",1,"umum",sinonim
+JAM,"Benda yang paling sering dilihat saat menunggu",1,"umum",jenaka
+JARI,"Bagian tubuh yang paling sering terluka karena pintu",1,"umum",jenaka
+JAUH,"Lawan kata dekat, tapi sering dipakai untuk menolak ajakan",1,"umum",jenaka
+JUAL,"Dagang",1,"umum",sinonim
+JUAL,"Kegiatan yang katanya rugi kalau tidak bisa menawar",1,"umum",jenaka
+KAIN,"Tekstil",1,"umum",sinonim
+KAIN,"Bahan yang katanya lebih mahal dari baju jadi",1,"umum",jenaka
+KAKI,"Bagian tubuh yang paling banyak jasanya tapi paling jarang dipuji",1,"umum",jenaka
+KAMAR,"Ruangan",1,"umum",sinonim
+KAMAR,"Tempat yang paling sering dikunjungi saat jam kerja",1,"umum",jenaka
+KAPAL,"Bahtera",1,"umum",sinonim
+KAPAL,"Kendaraan yang katanya tidak bisa parkir sembarangan",1,"umum",jenaka
+KAYA,"Makmur",1,"umum",sinonim
+KAYA,"Status yang katanya tidak bisa dibeli, tapi butuh uang",1,"umum",jenaka
+KAYU,"Bahan yang katanya bisa jadi apa saja, kecuali uang",1,"umum",jenaka
+KEJU,"Topping yang bikin harga makanan naik tanpa terasa",1,"umum",jenaka
+KECIL,"Mungil",1,"umum",sinonim
+KECIL,"Kata yang sering dipakai untuk menolak mengakui ukuran",1,"umum",jenaka
+KELAS,"Tempat yang katanya paling sering ditinggal siswa",1,"umum",jenaka
+KOTA,"Tempat yang katanya penuh peluang, tapi juga penuh macet",1,"umum",jenaka
+KUE,"Camilan yang selalu habis saat acara, tapi tidak pernah ada saat lapar",1,"umum",jenaka
+KUAT,"Tangguh",1,"umum",sinonim
+KUAT,"Kata yang sering diucapkan sebelum minta bantuan",1,"umum",jenaka
+LAGU,"Nyanyian",1,"umum",sinonim
+LAGU,"Sesuatu yang katanya lebih enak didengar saat galau",1,"umum",jenaka
+LAIN,"Beda",1,"umum",sinonim
+LAIN,"Kata yang sering dipakai untuk menolak disamakan",1,"umum",jenaka
+LAMA,"Lawan kata baru, tapi sering jadi alasan terlambat",1,"umum",jenaka
+LARI,"Kabur",1,"umum",sinonim
+LARI,"Olahraga yang paling murah, tapi paling berat dilakukan",1,"umum",jenaka
+LAUT,"Samudra",1,"umum",sinonim
+LAUT,"Tempat yang katanya indah, tapi bikin kulit lengket",1,"umum",jenaka
+LIMA,"Jumlah jari di satu tangan, kata orang normal",1,"umum",jenaka
+LUCU,"Jenaka",1,"umum",sinonim
+LUCU,"Kata yang dipakai untuk menutupi bahwa leluconmu tidak berhasil",1,"umum",jenaka
+LUPA,"Lalai",1,"umum",sinonim
+LUPA,"Kemampuan yang paling cepat dikuasai saat belajar",1,"umum",jenaka
+MADU,"Cairan manis yang sering disebut 'gula alami' oleh iklan",1,"umum",jenaka
+MAKAN,"Santap",1,"umum",sinonim
+MAKAN,"Kegiatan yang rencananya sebentar, tapi jadi dua jam",1,"umum",jenaka
+MALAM,"Waktu yang katanya untuk tidur, tapi paling produktif untuk berpikir",1,"umum",jenaka
+MALU,"Segen",1,"umum",sinonim
+MALU,"Perasaan yang sering hilang saat sudah terlanjur salah",1,"umum",jenaka
+MATA,"Bagian tubuh yang paling cepat lelah kalau belajar",1,"umum",jenaka
+MANIS,"Legit",1,"umum",sinonim
+MANIS,"Rasa yang katanya bikin bahagia, tapi juga bikin menyesal",1,"umum",jenaka
+MARAH,"Murka",1,"umum",sinonim
+MARAH,"Emosi yang sering muncul saat baterai tinggal satu persen",1,"umum",jenaka
+MASA,"Zaman",1,"umum",sinonim
+MASA,"Sesuatu yang katanya bisa menyembuhkan, tapi juga bisa menghilangkan",1,"umum",jenaka
+MATI,"Wafat",1,"umum",sinonim
+MATI,"Status yang paling ditakuti, tapi paling pasti",1,"umum",jenaka
+MEJA,"Perabot yang paling banyak menyimpan barang tak dikenal",1,"umum",jenaka
+MERAH,"Warna yang katanya bikin berani, tapi juga bikin mata perih",1,"umum",jenaka
+MINUM,"Kegiatan yang sering terlupakan sampai bibir kering",1,"umum",jenaka
+MUDA,"Belia",1,"umum",sinonim
+MUDA,"Status yang katanya lebih baik, tapi sering diremehkan",1,"umum",jenaka
+MULUT,"Bagian tubuh yang paling banyak menimbulkan masalah",1,"umum",jenaka
+MURAH,"Ekonomis",1,"umum",sinonim
+MURAH,"Kata yang paling ditunggu saat melihat harga",1,"umum",jenaka
+NAIK,"Kata yang sering diucapkan saat harga terus bertambah",1,"umum",jenaka
+NAMA,"Sebutan",1,"umum",sinonim
+NAMA,"Sesuatu yang katanya lebih penting dari wajah",1,"umum",jenaka
+NASI,"Makanan yang katanya tidak lengkap kalau tidak ada",1,"umum",jenaka
+OBAT,"Sesuatu yang rasanya sering lebih pahit dari penyakitnya",1,"umum",jenaka
+OTAK,"Benak",1,"umum",sinonim
+OTAK,"Organ yang katanya bisa membuat orang kaya, tapi sering dipakai untuk hal receh",1,"umum",jenaka
+PAGI,"Waktu yang paling sering dijanjikan untuk mulai olahraga",1,"umum",jenaka
+PAHIT,"Rasa yang membuat kopi terasa lebih dewasa",1,"umum",jenaka
+PANAS,"Lawan kata dingin, tapi sering jadi alasan membuka kulkas",1,"umum",jenaka
+PAPI,"Ayah",2,"umum",sinonim
+PAPI,"Sapaan akrab yang bikin ayah tersenyum",2,"umum",jenaka
+PEDAS,"Rasa yang bikin keringat keluar sebelum makan",1,"umum",jenaka
+PISANG,"Buah yang sering jadi alasan 'cuma satu, kok'",1,"umum",jenaka
+PULANG,"Kembali",1,"umum",sinonim
+PULANG,"Kata yang paling ditunggu setelah seharian kerja",1,"umum",jenaka
+PUTIH,"Warna yang katanya mudah kotor",1,"umum",jenaka
+RAMAH,"Sopan",1,"umum",sinonim
+RAMAH,"Sifat yang katanya membuka banyak pintu",1,"umum",jenaka
+RASA,"Sesuatu yang katanya tidak bisa dijelaskan, tapi bisa dinilai",1,"umum",jenaka
+RENDAH,"Lawan kata tinggi, tapi sering dipakai untuk harga",1,"umum",jenaka
+ROTI,"Makanan yang katanya cocok untuk sarapan, tapi lebih enak jadi camilan malam",1,"umum",jenaka
+RUMAH,"Kediaman",1,"umum",sinonim
+RUMAH,"Tempat yang katanya paling nyaman, tapi paling sering ditinggal",1,"umum",jenaka
+RUSA,"Menjangan",2,"umum",sinonim
+RUSA,"Hewan yang katanya pemalu, tapi berani menatap kamera",2,"umum",jenaka
+SAPI,"Lembu",1,"umum",sinonim
+SAPI,"Hewan yang jasanya besar, tapi sering jadi bahan lelucon",1,"umum",jenaka
+SAYUR,"Menu yang katanya sehat, tapi paling sering disisihkan anak-anak",2,"umum",jenaka
+SEDIH,"Murung",1,"umum",sinonim
+SEDIH,"Emosi yang paling cocok ditemani lagu galau",1,"umum",jenaka
+SEGAR,"Kondisi yang katanya bikin semangat, tapi sering hilang setelah makan siang",1,"umum",jenaka
+SEHAT,"Bugar",1,"umum",sinonim
+SEHAT,"Sesuatu yang baru disadari berharganya saat sudah sakit",1,"umum",jenaka
+SENANG,"Gembira",1,"umum",sinonim
+SENANG,"Perasaan yang sering datang saat gajian",1,"umum",jenaka
+SETIA,"Loyal",1,"umum",sinonim
+SETIA,"Sifat yang katanya langka, tapi banyak yang mengaku punya",1,"umum",jenaka
+SIAL,"Malang",1,"umum",sinonim
+SIAL,"Kata yang sering diucapkan saat baru saja ketinggalan bus",1,"umum",jenaka
+SULIT,"Sukar",1,"umum",sinonim
+SULIT,"Lawan kata mudah, tapi sering dipakai untuk soal matematika",1,"umum",jenaka
+SUSAH,"Sukar",1,"umum",sinonim
+SUSAH,"Kata yang sering diucapkan sebelum minta bantuan",1,"umum",jenaka
+SUSU,"Minuman yang katanya wajib, tapi banyak yang tidak suka",1,"umum",jenaka
+TAHU,"Makanan yang namanya juga berarti 'mengerti'",1,"umum",jenaka
+TAKUT,"Ngeri",1,"umum",sinonim
+TAKUT,"Perasaan yang sering muncul saat melihat tagihan",1,"umum",jenaka
+TANGAN,"Bagian tubuh yang paling sibuk saat memegang ponsel",1,"umum",jenaka
+TARI,"Seni yang katanya lebih mudah dinikmati daripada dilakukan",1,"umum",jenaka
+TEBAL,"Kata yang sering dipakai untuk buku yang tidak selesai dibaca",1,"umum",jenaka
+TELUR,"Bahan makanan yang katanya bisa jadi apa saja, dari kue sampai drama",1,"umum",jenaka
+TEMAN,"Kawan",1,"umum",sinonim
+TEMAN,"Sosok yang paling cepat datang saat ada makanan",1,"umum",jenaka
+TENANG,"Damai",1,"umum",sinonim
+TENANG,"Kondisi yang paling dicari saat hidup sedang berisik",1,"umum",jenaka
+TERANG,"Benderang",1,"umum",sinonim
+TERANG,"Lawan kata gelap, tapi sering bikin mata silau",1,"umum",jenaka
+TIDUR,"Kegiatan yang katanya gratis, tapi paling sulit dilakukan malam hari",1,"umum",jenaka
+TIPIS,"Kata yang sering dipakai untuk dompet akhir bulan",1,"umum",jenaka
+TUA,"Lawan kata muda, tapi sering dipakai untuk harga barang",1,"umum",jenaka
+TULI,"Pekak",1,"umum",sinonim
+TULI,"Kondisi yang sering dituduhkan saat panggilan tidak dijawab",1,"umum",jenaka
+UANG,"Duit",1,"umum",sinonim
+UANG,"Benda yang katanya bukan segalanya, tapi selalu dicari",1,"umum",jenaka
+ULAR,"Hewan yang katanya tidak punya kaki, tapi bisa masuk ke rumah",1,"umum",jenaka
+UMUR,"Usia",1,"umum",sinonim
+UMUR,"Angka yang katanya rahasia, tapi sering ditanyakan",1,"umum",jenaka
+UNGU,"Warna yang katanya campuran merah dan biru",1,"umum",jenaka
+WARNA,"Rona",1,"umum",sinonim
+WARNA,"Sesuatu yang katanya membuat dunia tidak membosankan",1,"umum",jenaka
+WANGI,"Harum",1,"umum",sinonim
+WANGI,"Sifat yang sering membuat orang menoleh",1,"umum",jenaka
+YAKIN,"Percaya",1,"umum",sinonim
+YAKIN,"Perasaan yang sering muncul sebelum menyesal",1,"umum",jenaka
