@@ -55,12 +55,23 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
-    Arial, "Noto Sans", sans-serif;
+  font-family: var(--font-body), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, "Noto Sans", sans-serif;
   font-size: 16px;
   line-height: 1.55;
   min-height: 100dvh;
   text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4,
+.wordmark,
+.section-title {
+  font-family: var(--font-display), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    sans-serif;
+  letter-spacing: -0.01em;
 }
 
 a {
