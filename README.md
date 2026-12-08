@@ -69,6 +69,15 @@ npm run test
 npm run words:validate
 ```
 
+## Setup Supabase
+
+Panduan langkah demi langkah (proyek, migrasi SQL, Google OAuth, env, impor
+kata, verifikasi) ada di `docs/supabase-setup.md`. Setelah env terisi:
+
+```bash
+npm run check:supabase
+```
+
 ## Variabel lingkungan
 
 | Variabel | Deskripsi |

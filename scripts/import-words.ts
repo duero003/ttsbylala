@@ -4,29 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import { MAX_WORD_LENGTH, MIN_WORD_LENGTH, type ClueStyle } from "../config/game";
 import { parseCsv, validateWordCsv, groupRowsByWord } from "../lib/words/csv";
 import { loadWordBankFromCsv } from "../lib/words/load";
-
-function loadEnvFiles(): void {
-  for (const file of [".env.local", ".env"]) {
-    const path = resolve(file);
-    if (!existsSync(path)) continue;
-    const lines = readFileSync(path, "utf8").split(/\r?\n/);
-    for (const line of lines) {
-      const trimmed = line.trim();
-      if (!trimmed || trimmed.startsWith("#")) continue;
-      const index = trimmed.indexOf("=");
-      if (index === -1) continue;
-      const key = trimmed.slice(0, index).trim();
-      let value = trimmed.slice(index + 1).trim();
-      if (
-        (value.startsWith('"') && value.endsWith('"')) ||
-        (value.startsWith("'") && value.endsWith("'"))
-      ) {
-        value = value.slice(1, -1);
-      }
-      if (!process.env[key]) process.env[key] = value;
-    }
-  }
-}
+import { loadEnvFiles } from "./env";
 
 interface WordRow {
   word: string;
