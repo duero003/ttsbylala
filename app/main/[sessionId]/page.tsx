@@ -22,5 +22,10 @@ export default async function PlayPage({
   if (!session) notFound();
   if (session.status !== "active") redirect(`/selesai/${sessionId}`);
 
-  return <PlayScreen initial={safeSessionPayload(session) as ClientSession} />;
+  return (
+    <PlayScreen
+      key={sessionId}
+      initial={safeSessionPayload(session) as ClientSession}
+    />
+  );
 }

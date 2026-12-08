@@ -17,6 +17,7 @@ import type {
   ClientEntry,
   ClientSession,
 } from "@/lib/client/puzzle-types";
+import { splitProgressCells } from "@/lib/client/progress";
 import { clearLastSession, saveLastSession } from "@/lib/client/session-storage";
 import {
   applyBackspace,
@@ -95,8 +96,12 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
     col: firstEntry?.col ?? 0,
     direction: (firstEntry?.direction ?? "across") as Direction,
   });
-  const [ink, setInk] = useState<Record<string, string>>({});
-  const [pencil, setPencil] = useState<Record<string, string>>({});
+  const [ink, setInk] = useState<Record<string, string>>(
+    () => splitProgressCells(initial.progress.cells).ink,
+  );
+  const [pencil, setPencil] = useState<Record<string, string>>(
+    () => splitProgressCells(initial.progress.cells).pencil,
+  );
   const [pencilMode, setPencilMode] = useState(false);
   const [shakeKey, setShakeKey] = useState<string | null>(null);
   const [locked, setLocked] = useState<Set<string>>(
@@ -600,6 +605,15 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
     return () => {
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pagehide", onPageHide);
+    };
+  }, [initial.status, saveNow]);
+
+  // Flush unsaved letters when leaving through in-app navigation, which does
+  // not fire pagehide. Without this, quick edits can be lost on "Beranda".
+  useEffect(() => {
+    if (initial.status !== "active") return;
+    return () => {
+      if (dirtyRef.current) void saveNow(true);
     };
   }, [initial.status, saveNow]);
 
