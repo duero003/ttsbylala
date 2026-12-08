@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LevelCards } from "@/components/LevelCards";
 import { ResumeBanner } from "@/components/ResumeBanner";
-import { BRAND } from "@/config/game";
+import { BRAND, DAILY } from "@/config/game";
 import { formatJakartaDate } from "@/lib/client/format";
 import { jakartaDate } from "@/lib/time";
 
@@ -16,6 +16,7 @@ export const dynamic = "force-dynamic";
 
 export default function HomePage() {
   const today = jakartaDate();
+  const resetHour = String(DAILY.resetHourWib).padStart(2, "0");
 
   return (
     <div className="page-shell">
@@ -42,8 +43,8 @@ export default function HomePage() {
         </div>
         <div className="mt-6 flex flex-wrap gap-2">
           <span className="badge">4 level</span>
-          <span className="badge">1.000+ kata</span>
-          <span className="badge">Harian pukul 00.00 WIB</span>
+          <span className="badge">5.000+ kata</span>
+          <span className="badge">Harian pukul {resetHour}.00 WIB</span>
           <span className="badge">Bisa dilanjutkan</span>
         </div>
       </section>
