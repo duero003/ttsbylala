@@ -9,6 +9,7 @@ dist/
 .data/
 coverage/
 *.tsbuildinfo
+.devserver.log
 next-env.d.ts
 .DS_Store
 .vercel
