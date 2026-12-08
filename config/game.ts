@@ -168,6 +168,12 @@ export const RATE_LIMITS = {
 export const DAILY = {
   level: "sedang" as Level,
   timeZone: "Asia/Jakarta",
+  /**
+   * Daily Challenge rolls over at 07:00 WIB (PRD 6.1). A "day" runs from
+   * 07:00 to 06:59 the next morning, so players who open the site early
+   * still see the previous day's puzzle.
+   */
+  resetHourWib: 7,
 } as const;
 
 export const BRAND = {

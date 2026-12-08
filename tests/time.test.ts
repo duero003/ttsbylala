@@ -11,10 +11,18 @@ import {
 } from "@/lib/time";
 
 describe("Jakarta time helpers", () => {
-  it("returns the WIB date, not the UTC date", () => {
+  it("returns the logical WIB day, rolling over at 07:00", () => {
+    // 23:59 WIB is still the same day.
     expect(jakartaDate(new Date("2026-01-01T16:59:00Z"))).toBe("2026-01-01");
-    expect(jakartaDate(new Date("2026-01-01T17:00:00Z"))).toBe("2026-01-02");
-    expect(jakartaDate(new Date("2026-12-31T17:00:00Z"))).toBe("2027-01-01");
+    // 00:00 WIB is still the previous logical day.
+    expect(jakartaDate(new Date("2026-01-01T17:00:00Z"))).toBe("2026-01-01");
+    // 06:59 WIB is still the previous logical day.
+    expect(jakartaDate(new Date("2026-01-01T23:59:00Z"))).toBe("2026-01-01");
+    // 07:00 WIB starts the new logical day.
+    expect(jakartaDate(new Date("2026-01-02T00:00:00Z"))).toBe("2026-01-02");
+    // New Year's Eve after midnight WIB still belongs to the old year's day.
+    expect(jakartaDate(new Date("2026-12-31T17:00:00Z"))).toBe("2026-12-31");
+    expect(jakartaDate(new Date("2027-01-01T00:00:00Z"))).toBe("2027-01-01");
   });
 
   it("adds and subtracts days across month and year boundaries", () => {
@@ -30,29 +38,29 @@ describe("Jakarta time helpers", () => {
     expect(jakartaWeekStart("2026-12-07")).toBe("2026-12-07");
   });
 
-  it("builds UTC boundaries for a WIB day", () => {
+  it("builds UTC boundaries for a logical WIB day", () => {
     const { startIso, endIso } = jakartaDayRange("2026-01-02");
-    expect(startIso).toBe("2026-01-01T17:00:00.000Z");
-    expect(endIso).toBe("2026-01-02T17:00:00.000Z");
+    expect(startIso).toBe("2026-01-02T00:00:00.000Z");
+    expect(endIso).toBe("2026-01-03T00:00:00.000Z");
   });
 
   it("builds UTC boundaries for a WIB week", () => {
     const { startIso, endIso } = jakartaWeekRange("2026-12-07");
-    expect(startIso).toBe("2026-12-06T17:00:00.000Z");
-    expect(endIso).toBe("2026-12-13T17:00:00.000Z");
+    expect(startIso).toBe("2026-12-07T00:00:00.000Z");
+    expect(endIso).toBe("2026-12-14T00:00:00.000Z");
   });
 
-  it("compares dates in WIB", () => {
+  it("compares logical days, not midnight-to-midnight days", () => {
     expect(
       isSameJakartaDay(
-        new Date("2026-01-01T17:30:00Z"),
-        new Date("2026-01-02T01:00:00Z"),
+        new Date("2026-01-01T23:00:00Z"),
+        new Date("2026-01-01T18:00:00Z"),
       ),
     ).toBe(true);
     expect(
       isSameJakartaDay(
-        new Date("2026-01-01T16:30:00Z"),
-        new Date("2026-01-02T01:00:00Z"),
+        new Date("2026-01-01T23:59:00Z"),
+        new Date("2026-01-02T00:00:00Z"),
       ),
     ).toBe(false);
   });

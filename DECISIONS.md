@@ -76,3 +76,7 @@ PRD meminta campuran definisi standar, sinonim, dan sedikit clue jenaka. Gaya di
 ## 19. Kolam kandidat menyisakan kata bergaya
 
 Agar clue sinonim/jenaka benar-benar muncul (bukan hanya saat acak kebetulan), generator menambahkan sejumlah kata bergaya ke kolam kandidat sebagai ekstra, bukan sebagai slot wajib. Karena kandidat ekstra tidak menambah jumlah penempatan, kepadatan dan gerbang kualitas tidak berubah.
+
+## 20. Hari logis dimulai pukul 07.00 WIB
+
+PRD 6.1 menetapkan Daily Challenge reset pukul 07.00 WIB. jakartaDate() kini mengembalikan tanggal logis: pukul 00.00-06.59 WIB masih dihitung sebagai hari sebelumnya, sedangkan 07.00 WIB memulai hari baru. Batas jakartaDayRange dan jakartaWeekRange ikut bergeser ke 07.00 agar skor, streak, dan leaderboard memakai hari yang sama dengan puzzle harian. Sesi harian tetap menyimpan daily_date saat dimulai, jadi sesi yang selesai setelah pergantian hari masuk ke papan tanggal lamanya.

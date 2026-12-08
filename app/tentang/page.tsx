@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BRAND } from "@/config/game";
+import { BRAND, DAILY } from "@/config/game";
+
+const resetHour = String(DAILY.resetHourWib).padStart(2, "0");
 
 export const metadata: Metadata = {
   title: "Tentang",
@@ -30,7 +32,10 @@ export default function AboutPage() {
         <li>Mudah: papan 15 × 15 dengan 28–34 kata.</li>
         <li>Sedang: papan 17 × 17 dengan 34–42 kata.</li>
         <li>Sulit: papan 19 × 19 dengan 40–50 kata.</li>
-        <li>Tantangan harian: satu papan level Sedang untuk semua orang, diperbarui pukul 00.00 WIB.</li>
+        <li>
+          Tantangan harian: satu papan level Sedang untuk semua orang, diperbarui pukul{" "}
+          {resetHour}.00 WIB.
+        </li>
       </ul>
 
       <h2>Bantuan dan skor</h2>

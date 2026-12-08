@@ -6,7 +6,7 @@
 
 - Tiga level puzzle: Mudah (15×15), Sedang (17×17), Sulit (19×19)
 - Mode Mini: papan 7×7 dan 9×9 untuk sesi 2–5 menit
-- Tantangan harian yang sama untuk semua pengguna, diperbarui pukul 00.00 WIB
+- Tantangan harian yang sama untuk semua pengguna, diperbarui pukul 07.00 WIB
 - Login Google via Supabase Auth
 - Leaderboard: harian, mingguan, sepanjang waktu
 - Statistik pribadi: skor terbaik, streak, riwayat 10 puzzle terakhir
@@ -102,7 +102,8 @@ npm run words:validate
 Lihat `supabase/schema.sql` untuk tabel, kebijakan RLS, trigger, dan view.
 Untuk database yang sudah berjalan, terapkan migrasi berurutan:
 `supabase/migration-v1.1.sql`, `supabase/migration-v1.2.sql` (kolom `profiles.role`),
-lalu `supabase/migration-v1.3.sql` (kolom `word_clues.style`).
+`supabase/migration-v1.3.sql` (kolom `word_clues.style`), lalu
+`supabase/migration-v1.4.sql` (batas hari logis 07.00 WIB untuk kuota mini).
 
 ## Pengembangan lebih lanjut
 

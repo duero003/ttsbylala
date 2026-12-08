@@ -377,10 +377,13 @@ export async function rankForFinishedSession(
   const store = db ?? (await getStore());
   const today = jakartaDate();
   const period = session.is_daily ? "daily" : "weekly";
+  // A daily session keeps the date it was started for, even when it is
+  // finished after the 07:00 rollover.
+  const boardDay = session.is_daily && session.daily_date ? session.daily_date : today;
   const board = await store.getLeaderboard({
     period,
-    today,
-    weekStart: jakartaWeekStart(today),
+    today: boardDay,
+    weekStart: jakartaWeekStart(boardDay),
     userId,
   });
   return { rank: board.me?.rank ?? null, total: board.total };

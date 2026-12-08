@@ -3,16 +3,26 @@ import { LAUNCH_DATE } from "@/config/game";
 
 const TZ = DAILY.timeZone;
 
-/** Today's date in Asia/Jakarta as YYYY-MM-DD. */
-export function jakartaDate(date: Date = new Date()): string {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: TZ,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(date);
+const calendarFormatter = new Intl.DateTimeFormat("en-CA", {
+  timeZone: TZ,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+function calendarDateInJakarta(date: Date): string {
+  const parts = calendarFormatter.formatToParts(date);
   const get = (type: string) => parts.find((part) => part.type === type)?.value ?? "";
   return `${get("year")}-${get("month")}-${get("day")}`;
+}
+
+/**
+ * Current logical day as YYYY-MM-DD. The day rolls over at 07:00 WIB, not at
+ * midnight, so 06:30 WIB still belongs to the previous day's challenge.
+ */
+export function jakartaDate(date: Date = new Date()): string {
+  const shifted = new Date(date.getTime() - DAILY.resetHourWib * 60 * 60 * 1000);
+  return calendarDateInJakarta(shifted);
 }
 
 export function isValidDateString(value: string): boolean {
@@ -46,16 +56,21 @@ export function jakartaWeekStart(dateStr: string): string {
   return utcToDate(date);
 }
 
-/** UTC ISO boundaries for a WIB calendar day. */
+function dayStartIso(dateStr: string): Date {
+  const hour = String(DAILY.resetHourWib).padStart(2, "0");
+  return new Date(`${dateStr}T${hour}:00:00+07:00`);
+}
+
+/** UTC ISO boundaries for a logical WIB day (07:00 to 06:59). */
 export function jakartaDayRange(dateStr: string): { startIso: string; endIso: string } {
-  const start = new Date(`${dateStr}T00:00:00+07:00`);
+  const start = dayStartIso(dateStr);
   const end = new Date(start.getTime() + 24 * 60 * 60 * 1000);
   return { startIso: start.toISOString(), endIso: end.toISOString() };
 }
 
-/** UTC ISO boundaries for a WIB week starting on Monday. */
+/** UTC ISO boundaries for a WIB week starting Monday at 07:00. */
 export function jakartaWeekRange(weekStart: string): { startIso: string; endIso: string } {
-  const start = new Date(`${weekStart}T00:00:00+07:00`);
+  const start = dayStartIso(weekStart);
   const end = new Date(start.getTime() + 7 * 24 * 60 * 60 * 1000);
   return { startIso: start.toISOString(), endIso: end.toISOString() };
 }

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import type { Level } from "@/config/game";
+import { DAILY, type Level } from "@/config/game";
 import { apiFetch, errorMessage } from "@/lib/client/api";
 import { saveLastSession } from "@/lib/client/session-storage";
 import { formatDuration, levelLabel } from "@/lib/client/format";
@@ -144,7 +144,8 @@ export function ResultActions({
 
       {isDaily ? (
         <p className="muted mt-4 text-center text-sm">
-          Kembali besok untuk tantangan baru pukul 00.00 WIB.
+          Kembali besok untuk tantangan baru pukul{" "}
+          {String(DAILY.resetHourWib).padStart(2, "0")}.00 WIB.
         </p>
       ) : null}
 
