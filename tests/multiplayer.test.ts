@@ -21,18 +21,22 @@ import {
   startCoopRoom,
 } from "@/lib/multiplayer/service";
 import { resetLocalMultiplayerStore } from "@/lib/multiplayer/local";
+import { resetLocalStore } from "@/lib/store/local";
 import type { CellProgressValue, Solution } from "@/lib/types";
 
 let tempDir = "";
 
 beforeAll(() => {
   tempDir = mkdtempSync(join(tmpdir(), "tts-lala-mp-"));
+  // Keep the main store in the same temp dir so the word bank never touches
+  // the developer's .data and one test file cannot leak a stale path.
+  resetLocalStore(join(tempDir, "db.json"));
   resetLocalMultiplayerStore(join(tempDir, "multiplayer.json"));
 });
 
 afterAll(() => {
+  resetLocalStore();
   resetLocalMultiplayerStore();
-  delete process.env.LOCAL_MULTIPLAYER_DB_PATH;
   rmSync(tempDir, { recursive: true, force: true });
 });
 

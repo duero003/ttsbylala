@@ -19,6 +19,8 @@ Buka **SQL Editor**, lalu jalankan berurutan:
 3. `supabase/migration-v1.2.sql` — kolom `profiles.role`
 4. `supabase/migration-v1.3.sql` — kolom `word_clues.style`
 5. `supabase/migration-v1.4.sql` — batas hari logis 07.00 WIB
+6. `supabase/migration-v1.5.sql` — laporan petunjuk dan view admin
+7. `supabase/migration-v1.6.sql` — tabel Battle 1v1 dan Main Bersama
 
 Semua berkas aman dijalankan ulang (`if not exists` / `create or replace`),
 kecuali bagian yang memang menghapus objek lama.
@@ -69,7 +71,26 @@ npm run import:words
 Perintah ini mengisi tabel `words` dan `word_clues`, termasuk gaya petunjuk
 `definisi` / `sinonim` / `jenaka`.
 
-## 6. Verifikasi
+## 6. Siapkan puzzle harian
+
+Puzzle harian sebenarnya dibuat otomatis saat halaman `/harian` pertama kali
+dibuka pada hari itu. Agar pengunjung pertama tidak menunggu proses generate,
+isi beberapa hari ke depan:
+
+```bash
+npm run seed:puzzles                 # hari ini + 6 hari berikutnya
+npm run seed:puzzles -- --days=14    # dua minggu
+npm run seed:puzzles -- --start=2026-12-01 --days=31
+```
+
+Skrip memakai seed deterministik `daily-<tanggal>`, jadi hasilnya sama persis
+dengan yang nanti dibuat otomatis oleh aplikasi. Tanggal yang sudah ada
+dilewati, sehingga aman dijalankan berulang.
+
+> Tabel `daily_puzzles` boleh kosong. `check:supabase` tetap `[ok]` dan
+> menampilkan petunjuk untuk menjalankan seed bila memang belum diisi.
+
+## 7. Verifikasi
 
 ```bash
 npm run check:supabase
@@ -92,13 +113,16 @@ Uji manual:
 4. Jika emailmu ada di `OWNER_EMAILS`, badge owner tampil di profil.
 5. Coba hapus akun dari halaman profil dengan konfirmasi `HAPUS`.
 
-## 7. Troubleshooting
+## 8. Troubleshooting
 
 - **`redirect_uri_mismatch`** — redirect URI di Google Cloud harus persis
   `https://<PROJECT-REF>.supabase.co/auth/v1/callback`, bukan URL aplikasi.
 - **Kolom `style` atau `role` tidak ada** — migrasi v1.2/v1.3 belum dijalankan.
 - **Leaderboard kosong** — skor hanya tercatat untuk pengguna login; main
   sebagai guest tidak masuk papan skor.
+- **`daily_puzzles` kosong** — bukan error. Isi lebih awal dengan
+  `npm run seed:puzzles`, atau biarkan aplikasi membuatnya saat `/harian`
+  dibuka.
 - **Login berhasil tetapi profil kosong** — cek trigger `handle_new_user`
   di `schema.sql` dan izin tabel `profiles`.
 - **Mode lokal terus dipakai** — `NEXT_PUBLIC_SUPABASE_URL` atau anon key masih

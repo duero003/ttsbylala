@@ -66,23 +66,32 @@ async function main(): Promise<void> {
   async function tableCheck(
     table: string,
     columns: string,
+    emptyHint?: string,
   ): Promise<Check> {
     const { count, error } = await supabase
       .from(table)
       .select(columns, { count: "exact", head: true });
     if (error) {
-      return { label: `tabel ${table}`, ok: false, detail: error.message };
+      return { label: `tabel ${table}`, ok: false, detail: error.message || "query gagal" };
     }
-    return { label: `tabel ${table}`, ok: true, detail: `${count ?? 0} baris` };
+    const rows = count ?? 0;
+    if (rows === 0 && emptyHint) {
+      return { label: `tabel ${table}`, ok: true, detail: `0 baris — ${emptyHint}` };
+    }
+    return { label: `tabel ${table}`, ok: true, detail: `${rows} baris` };
   }
 
   const tableChecks = await Promise.all([
     tableCheck("words", "id"),
     tableCheck("word_clues", "id,style"),
     tableCheck("profiles", "id,role"),
-    tableCheck("daily_puzzles", "id"),
-    tableCheck("scores", "id"),
-    tableCheck("clue_reports", "id"),
+    tableCheck(
+      "daily_puzzles",
+      "date",
+      "dibuat otomatis saat /harian pertama dibuka, atau jalankan npm run seed:puzzles",
+    ),
+    tableCheck("scores", "id", "wajar untuk proyek baru; terisi setelah ada skor"),
+    tableCheck("clue_reports", "id", "wajar untuk proyek baru; terisi setelah ada laporan"),
   ]);
   checks.push(...tableChecks);
 

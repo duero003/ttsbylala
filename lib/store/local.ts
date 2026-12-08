@@ -499,5 +499,6 @@ export const localStore: Store = {
 /** Test helper: clears the cached database and optionally pins a path. */
 export function resetLocalStore(path?: string): void {
   if (path) process.env.LOCAL_DB_PATH = path;
+  else delete process.env.LOCAL_DB_PATH;
   globalForStore.__ttsLocalStore = undefined;
 }

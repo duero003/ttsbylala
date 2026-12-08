@@ -242,5 +242,6 @@ export const localMultiplayerStore: MultiplayerStore = {
 /** Test helper: clears the cached multiplayer database and optionally pins a path. */
 export function resetLocalMultiplayerStore(path?: string): void {
   if (path) process.env.LOCAL_MULTIPLAYER_DB_PATH = path;
+  else delete process.env.LOCAL_MULTIPLAYER_DB_PATH;
   globalForMp.__ttsLocalMultiplayer = undefined;
 }

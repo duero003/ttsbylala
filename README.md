@@ -75,9 +75,11 @@ npm run words:validate
 ## Setup Supabase
 
 Panduan langkah demi langkah (proyek, migrasi SQL, Google OAuth, env, impor
-kata, verifikasi) ada di `docs/supabase-setup.md`. Setelah env terisi:
+kata, seed puzzle harian, verifikasi) ada di `docs/supabase-setup.md`. Setelah
+env terisi:
 
 ```bash
+npm run seed:puzzles    # isi puzzle harian beberapa hari ke depan
 npm run check:supabase
 ```
 
