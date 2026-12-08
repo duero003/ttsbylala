@@ -160,14 +160,36 @@ create table if not exists public.clue_reports (
   user_id uuid references auth.users (id) on delete set null,
   ip_hash text,
   reason text check (char_length(reason) <= 200),
+  resolved_at timestamptz,
+  resolved_by uuid references auth.users (id) on delete set null,
   created_at timestamptz not null default now()
 );
 
 create index if not exists reports_created_idx on public.clue_reports (created_at desc);
 create index if not exists reports_user_idx on public.clue_reports (user_id);
 create index if not exists reports_ip_idx on public.clue_reports (ip_hash);
+create index if not exists reports_open_idx
+  on public.clue_reports (created_at desc)
+  where resolved_at is null;
 
 alter table public.clue_reports enable row level security;
+
+-- Joined clue/word rows for the admin panel. The service role bypasses RLS;
+-- anon/authenticated get no grant on this view.
+create or replace view public.admin_clues as
+  select
+    c.id as clue_id,
+    c.clue,
+    c.style,
+    c.active as clue_active,
+    w.id as word_id,
+    w.word,
+    w.active as word_active,
+    w.difficulty
+  from public.word_clues c
+  join public.words w on w.id = c.word_id;
+
+revoke all on public.admin_clues from anon, authenticated;
 
 -- ---------------------------------------------------------------------------
 -- Public leaderboard view (individual rows; the API aggregates)
@@ -259,3 +281,79 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
+
+-- ---------------------------------------------------------------------------
+-- Multiplayer (Battle 1v1 / Main Bersama)
+-- Rooms hold the solution server-side only. RLS is enabled with no policies,
+-- so anon/authenticated cannot read or write these tables directly; the app
+-- reaches them through the service role. Players never receive the solution.
+-- ---------------------------------------------------------------------------
+
+create table if not exists public.battle_rooms (
+  id uuid primary key,
+  code text not null unique,
+  level text not null,
+  seed text not null,
+  layout jsonb not null,
+  solution jsonb not null,
+  status text not null default 'waiting'
+    check (status in ('waiting', 'active', 'finished', 'cancelled')),
+  players jsonb not null default '[]'::jsonb,
+  winner_slot int,
+  created_at timestamptz not null default now(),
+  started_at timestamptz,
+  finished_at timestamptz
+);
+
+create index if not exists battle_rooms_created_idx
+  on public.battle_rooms (created_at desc);
+create index if not exists battle_rooms_status_idx
+  on public.battle_rooms (status)
+  where status in ('waiting', 'active');
+
+alter table public.battle_rooms enable row level security;
+
+create table if not exists public.coop_rooms (
+  id uuid primary key,
+  code text not null unique,
+  level text not null,
+  seed text not null,
+  layout jsonb not null,
+  solution jsonb not null,
+  status text not null default 'waiting'
+    check (status in ('waiting', 'active', 'finished')),
+  players jsonb not null default '[]'::jsonb,
+  cells jsonb not null default '{}'::jsonb,
+  elapsed_seconds int not null default 0,
+  created_at timestamptz not null default now(),
+  started_at timestamptz,
+  finished_at timestamptz
+);
+
+create index if not exists coop_rooms_created_idx
+  on public.coop_rooms (created_at desc);
+create index if not exists coop_rooms_status_idx
+  on public.coop_rooms (status)
+  where status in ('waiting', 'active');
+
+alter table public.coop_rooms enable row level security;
+
+-- Atomic merge for shared co-op cells. The app calls this through the service
+-- role so two players typing at once cannot clobber each other's letters.
+create or replace function public.merge_coop_cells(
+  p_room_id uuid,
+  p_patch jsonb,
+  p_elapsed int default 0
+)
+returns void
+language sql
+as $$
+  update public.coop_rooms
+     set cells = coalesce(cells, '{}'::jsonb) || coalesce(p_patch, '{}'::jsonb),
+         elapsed_seconds = greatest(coalesce(elapsed_seconds, 0), coalesce(p_elapsed, 0)),
+         status = case when status = 'waiting' then 'active' else status end,
+         started_at = coalesce(started_at, now())
+   where id = p_room_id;
+$$;
+
+revoke all on function public.merge_coop_cells(uuid, jsonb, int) from anon, authenticated;

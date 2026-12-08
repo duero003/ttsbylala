@@ -2,7 +2,9 @@ import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type {
+  AdminClueRow,
   ClueReportRecord,
+  ClueReportView,
   DailyPuzzleRecord,
   ProfileRecord,
   PuzzleSessionRecord,
@@ -12,8 +14,10 @@ import type {
 import { buildLeaderboardRows, computeUserStats } from "@/lib/scoring/stats";
 import { jakartaDate, jakartaDayRange, jakartaWeekRange, dailyNumber } from "@/lib/time";
 import { loadWordBankFromCsv } from "@/lib/words/load";
-import { MINI_SCORED_PER_DAY } from "@/config/game";
+import { MINI_SCORED_PER_DAY, isClueStyle } from "@/config/game";
 import type {
+  AdminClueQuery,
+  AdminReportQuery,
   CreateReportInput,
   CreateScoreInput,
   CreateSessionInput,
@@ -396,6 +400,99 @@ export const localStore: Store = {
         (report) => report.clue_id === clueId && matchIdentity(report, identity),
       ),
     );
+  },
+
+  async listReports(query: AdminReportQuery = {}) {
+    return withDb((db) => {
+      const includeResolved = query.includeResolved ?? false;
+      const limit = Math.min(Math.max(query.limit ?? 100, 1), 200);
+      const words = new Map(db.words.map((word) => [word.id, word]));
+      const profiles = new Map(db.profiles.map((profile) => [profile.id, profile]));
+
+      const reports: ClueReportView[] = db.reports
+        .filter((report) => includeResolved || !report.resolved_at)
+        .sort((a, b) => b.created_at.localeCompare(a.created_at))
+        .slice(0, limit)
+        .map((report) => {
+          const word = report.word_id ? words.get(report.word_id) : undefined;
+          const clue =
+            report.clue_id && word
+              ? word.clues.find((item) => item.id === report.clue_id)
+              : undefined;
+          const reporter = report.user_id ? profiles.get(report.user_id) : undefined;
+          return {
+            ...report,
+            clue_text: clue?.clue ?? null,
+            word: word?.word ?? null,
+            reporter_name: reporter?.display_name ?? null,
+          };
+        });
+      return reports;
+    });
+  },
+
+  async resolveReport(reportId: number, resolvedBy: string | null) {
+    return withDb((db) => {
+      const report = db.reports.find((item) => item.id === reportId);
+      if (!report) return false;
+      report.resolved_at = nowIso();
+      report.resolved_by = resolvedBy;
+      return true;
+    });
+  },
+
+  async listCluesForAdmin(query: AdminClueQuery = {}) {
+    return withDb((db) => {
+      const search = query.search?.trim().toLowerCase() ?? "";
+      const limit = Math.min(Math.max(query.limit ?? 50, 1), 200);
+      const offset = Math.max(query.offset ?? 0, 0);
+      const rows: AdminClueRow[] = [];
+      for (const word of db.words) {
+        for (const clue of word.clues) {
+          if (
+            search &&
+            !word.word.toLowerCase().includes(search) &&
+            !clue.clue.toLowerCase().includes(search)
+          ) {
+            continue;
+          }
+          rows.push({
+            clue_id: clue.id,
+            clue: clue.clue,
+            style: isClueStyle(clue.style) ? clue.style : "definisi",
+            clue_active: clue.active !== false,
+            word_id: word.id,
+            word: word.word,
+            word_active: word.active,
+            difficulty: word.difficulty,
+          });
+        }
+      }
+      rows.sort((a, b) => a.word.localeCompare(b.word) || a.clue_id - b.clue_id);
+      return rows.slice(offset, offset + limit);
+    });
+  },
+
+  async setWordActive(wordId: number, active: boolean) {
+    return withDb((db) => {
+      const word = db.words.find((item) => item.id === wordId);
+      if (!word) return false;
+      word.active = active;
+      return true;
+    });
+  },
+
+  async setClueActive(clueId: number, active: boolean) {
+    return withDb((db) => {
+      for (const word of db.words) {
+        const clue = word.clues.find((item) => item.id === clueId);
+        if (clue) {
+          clue.active = active;
+          return true;
+        }
+      }
+      return false;
+    });
   },
 };
 

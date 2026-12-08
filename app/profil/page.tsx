@@ -97,11 +97,18 @@ export default async function ProfilePage() {
               </p>
             </div>
           </div>
-          <form action="/auth/signout" method="post">
-            <button type="submit" className="btn btn-secondary btn-sm">
-              Keluar
-            </button>
-          </form>
+          <div className="flex flex-wrap items-center gap-2">
+            {role !== "user" ? (
+              <Link href="/admin" className="btn btn-soft btn-sm">
+                Panel admin
+              </Link>
+            ) : null}
+            <form action="/auth/signout" method="post">
+              <button type="submit" className="btn btn-secondary btn-sm">
+                Keluar
+              </button>
+            </form>
+          </div>
         </div>
 
         <ProfileForm initialName={displayName} />

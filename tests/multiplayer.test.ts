@@ -1,0 +1,251 @@
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { getMultiplayerStore } from "@/lib/multiplayer";
+import {
+  countFilled,
+  createBattleRoom,
+  createCoopRoom,
+  finishBattlePlayer,
+  finishCoopRoom,
+  joinBattleRoom,
+  joinCoopRoom,
+  normalizePlayerName,
+  playableCellCount,
+  saveBattleProgress,
+  saveCoopProgress,
+  serializeBattleRoom,
+  serializeCoopRoom,
+  startBattleRoom,
+  startCoopRoom,
+} from "@/lib/multiplayer/service";
+import { resetLocalMultiplayerStore } from "@/lib/multiplayer/local";
+import type { CellProgressValue, Solution } from "@/lib/types";
+
+let tempDir = "";
+
+beforeAll(() => {
+  tempDir = mkdtempSync(join(tmpdir(), "tts-lala-mp-"));
+  resetLocalMultiplayerStore(join(tempDir, "multiplayer.json"));
+});
+
+afterAll(() => {
+  resetLocalMultiplayerStore();
+  delete process.env.LOCAL_MULTIPLAYER_DB_PATH;
+  rmSync(tempDir, { recursive: true, force: true });
+});
+
+function solutionCells(solution: Solution): Record<string, CellProgressValue> {
+  const cells: Record<string, CellProgressValue> = {};
+  solution.grid.forEach((row, r) => {
+    row.forEach((letter, c) => {
+      if (letter) cells[`${r},${c}`] = letter;
+    });
+  });
+  return cells;
+}
+
+function halfOf(cells: Record<string, CellProgressValue>, first: boolean) {
+  const keys = Object.keys(cells);
+  const half = Math.ceil(keys.length / 2);
+  const slice = first ? keys.slice(0, half) : keys.slice(half);
+  return Object.fromEntries(slice.map((key) => [key, cells[key]]));
+}
+
+describe("multiplayer helpers", () => {
+  it("normalizes player names and rejects invalid input", () => {
+    expect(normalizePlayerName("  Budi   Santoso  ")).toBe("Budi Santoso");
+    expect(normalizePlayerName("")).toBe("Pemain");
+    expect(normalizePlayerName(12)).toBe("Pemain");
+    expect(normalizePlayerName("x".repeat(40))).toHaveLength(20);
+  });
+
+  it("counts playable and filled cells", async () => {
+    const created = await createBattleRoom("mini7", { name: "Andi", userId: null });
+    const room = await getMultiplayerStore().getBattle(created.roomId);
+    expect(room).not.toBeNull();
+    const total = playableCellCount(room!.layout);
+    expect(total).toBeGreaterThan(0);
+    expect(countFilled({ "0,0": "A", "0,1": { letter: "B", pencil: true } })).toBe(2);
+    expect(countFilled({ "0,0": "", "0,1": { letter: "", pencil: false } })).toBe(0);
+  });
+});
+
+describe("battle 1v1", () => {
+  it("creates a room, joins a second player, and starts as host only", async () => {
+    const created = await createBattleRoom("mini7", { name: "Andi", userId: null });
+    expect(created.code).toMatch(/^[A-Z0-9]{6}$/);
+
+    const joined = await joinBattleRoom(created.code, { name: "Budi", userId: null });
+    if ("error" in joined) throw new Error(joined.error);
+    expect(joined.room.players).toHaveLength(2);
+    expect(joined.room.status).toBe("waiting");
+
+    const secondStarts = await startBattleRoom(created.roomId, joined.token);
+    expect("error" in secondStarts).toBe(true);
+
+    const started = await startBattleRoom(created.roomId, created.token);
+    if ("error" in started) throw new Error(started.error);
+    expect(started.status).toBe("active");
+    expect(started.startedAt).toBeTruthy();
+  });
+
+  it("rejects a full room", async () => {
+    const created = await createBattleRoom("mini7", { name: "Andi", userId: null });
+    const joined = await joinBattleRoom(created.code, { name: "Budi", userId: null });
+    expect("error" in joined).toBe(false);
+
+    const third = await joinBattleRoom(created.code, { name: "Citra", userId: null });
+    expect("error" in third).toBe(true);
+    if ("error" in third) expect(third.status).toBe(409);
+  });
+
+  it("never exposes the solution or the opponent's letters in the view", async () => {
+    const created = await createBattleRoom("mini7", { name: "Andi", userId: null });
+    const joined = await joinBattleRoom(created.code, { name: "Budi", userId: null });
+    if ("error" in joined) throw new Error(joined.error);
+    const started = await startBattleRoom(created.roomId, created.token);
+    if ("error" in started) throw new Error(started.error);
+
+    const store = getMultiplayerStore();
+    const room = await store.getBattle(created.roomId);
+    const cells = solutionCells(room!.solution);
+    const hostCells = halfOf(cells, true);
+    const saved = await saveBattleProgress(created.roomId, created.token, {
+      cells: hostCells,
+      elapsedSeconds: 9,
+    });
+    if ("error" in saved) throw new Error(saved.error);
+
+    // Viewed by the second player: only their own (empty) cells are present.
+    const view = serializeBattleRoom(saved, joined.token);
+    expect(view.me).not.toBeNull();
+    expect(view.me?.cells).toEqual({});
+    expect(view.players.find((player) => player.isMe)?.slot).toBe(1);
+    expect(Object.keys(hostCells).length).toBeGreaterThan(0);
+    for (const player of view.players) {
+      expect("cells" in player).toBe(false);
+    }
+
+    // Spectator view has no private cells either.
+    const spectator = serializeBattleRoom(saved, null);
+    expect(spectator.me).toBeNull();
+    expect(spectator.joined).toBe(false);
+    expect(JSON.stringify(spectator)).not.toContain("solution");
+  });
+
+  it("scores a correct finish and decides the winner after both are done", async () => {
+    const created = await createBattleRoom("mini7", { name: "Andi", userId: null });
+    const joined = await joinBattleRoom(created.code, { name: "Budi", userId: null });
+    if ("error" in joined) throw new Error(joined.error);
+    const started = await startBattleRoom(created.roomId, created.token);
+    if ("error" in started) throw new Error(started.error);
+
+    const store = getMultiplayerStore();
+    const room = await store.getBattle(created.roomId);
+    const cells = solutionCells(room!.solution);
+
+    const hostFinish = await finishBattlePlayer(created.roomId, created.token, {
+      cells,
+      elapsedSeconds: 30,
+    });
+    if ("error" in hostFinish) throw new Error(hostFinish.error);
+    expect(hostFinish.correct).toBe(true);
+    expect(hostFinish.score).toBeGreaterThan(0);
+    expect(hostFinish.room.status).toBe("active");
+
+    const repeat = await finishBattlePlayer(created.roomId, created.token, {
+      cells,
+      elapsedSeconds: 30,
+    });
+    if ("error" in repeat) throw new Error(repeat.error);
+    expect(repeat.alreadyFinished).toBe(true);
+
+    const wrong = await finishBattlePlayer(created.roomId, joined.token, {
+      cells: {},
+      elapsedSeconds: 40,
+    });
+    if ("error" in wrong) throw new Error(wrong.error);
+    expect(wrong.correct).toBe(false);
+    expect(wrong.emptyCells).toBeGreaterThan(0);
+
+    const gaveUp = await finishBattlePlayer(created.roomId, joined.token, {
+      cells: {},
+      elapsedSeconds: 40,
+      giveUp: true,
+    });
+    if ("error" in gaveUp) throw new Error(gaveUp.error);
+    expect(gaveUp.room.status).toBe("finished");
+    expect(gaveUp.room.winnerSlot).toBe(0);
+
+    const view = serializeBattleRoom(gaveUp.room, null);
+    expect(view.winnerSlot).toBe(0);
+    expect(view.players.find((player) => player.slot === 1)?.gaveUp).toBe(true);
+  });
+});
+
+describe("co-op", () => {
+  it("merges both players' cells and finishes only when the board is correct", async () => {
+    const created = await createCoopRoom("mini7", { name: "Andi", userId: null });
+    const joined = await joinCoopRoom(created.code, { name: "Budi", userId: null });
+    if ("error" in joined) throw new Error(joined.error);
+    expect(joined.room.players).toHaveLength(2);
+
+    const started = await startCoopRoom(created.roomId, created.token);
+    if ("error" in started) throw new Error(started.error);
+    expect(started.status).toBe("active");
+
+    const store = getMultiplayerStore();
+    const room = await store.getCoop(created.roomId);
+    const cells = solutionCells(room!.solution);
+    const firstHalf = halfOf(cells, true);
+    const secondHalf = halfOf(cells, false);
+
+    const firstSave = await saveCoopProgress(created.roomId, created.token, {
+      cells: firstHalf,
+      elapsedSeconds: 5,
+    });
+    if ("error" in firstSave) throw new Error(firstSave.error);
+    expect(countFilled(firstSave.cells)).toBe(Object.keys(firstHalf).length);
+
+    const secondSave = await saveCoopProgress(created.roomId, joined.token, {
+      cells: secondHalf,
+      elapsedSeconds: 8,
+    });
+    if ("error" in secondSave) throw new Error(secondSave.error);
+    expect(countFilled(secondSave.cells)).toBe(Object.keys(cells).length);
+
+    // A deletion is a null patch value.
+    const oneKey = Object.keys(secondHalf)[0];
+    const afterDelete = await saveCoopProgress(created.roomId, joined.token, {
+      cells: { [oneKey]: null },
+      elapsedSeconds: 9,
+    });
+    if ("error" in afterDelete) throw new Error(afterDelete.error);
+    expect(afterDelete.cells[oneKey]).toBeUndefined();
+
+    const incomplete = await finishCoopRoom(created.roomId, joined.token, {
+      cells: { [oneKey]: null },
+      elapsedSeconds: 10,
+    });
+    if ("error" in incomplete) throw new Error(incomplete.error);
+    expect(incomplete.correct).toBe(false);
+    expect(incomplete.emptyCells).toBeGreaterThan(0);
+
+    const complete = await finishCoopRoom(created.roomId, joined.token, {
+      cells,
+      elapsedSeconds: 42,
+    });
+    if ("error" in complete) throw new Error(complete.error);
+    expect(complete.correct).toBe(true);
+    expect(complete.room.status).toBe("finished");
+    expect(complete.room.finishedAt).toBeTruthy();
+
+    const view = serializeCoopRoom(complete.room, joined.token);
+    expect(view.status).toBe("finished");
+    expect(view.joined).toBe(true);
+    expect(view.players.find((player) => player.isMe)?.slot).toBe(1);
+    expect(view.cells).toEqual(cells);
+  });
+});

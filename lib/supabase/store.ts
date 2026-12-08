@@ -1,5 +1,7 @@
 import type {
+  AdminClueRow,
   ClueReportRecord,
+  ClueReportView,
   DailyPuzzleRecord,
   ProfileRecord,
   PuzzleSessionRecord,
@@ -12,6 +14,8 @@ import { MINI_SCORED_PER_DAY, isClueStyle } from "@/config/game";
 import { normalizeRole } from "@/config/roles";
 import { getAdminClient } from "./admin";
 import type {
+  AdminClueQuery,
+  AdminReportQuery,
   CreateReportInput,
   CreateScoreInput,
   CreateSessionInput,
@@ -383,6 +387,112 @@ export const supabaseStore: Store = {
     const { data, error } = await request;
     if (error) throw error;
     return (data ?? []).length > 0;
+  },
+
+  async listReports(query: AdminReportQuery = {}) {
+    const limit = Math.min(Math.max(query.limit ?? 100, 1), 200);
+    let request = client()
+      .from("clue_reports")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(limit);
+    if (!query.includeResolved) request = request.is("resolved_at", null);
+    const { data, error } = await request;
+    if (error) throw error;
+
+    const reports = (data ?? []) as ClueReportRecord[];
+    const clueIds = [...new Set(reports.map((row) => row.clue_id).filter((id): id is number => id !== null))];
+    const wordIds = [...new Set(reports.map((row) => row.word_id).filter((id): id is number => id !== null))];
+    const userIds = [...new Set(reports.map((row) => row.user_id).filter((id): id is string => Boolean(id)))];
+
+    const [clueRows, wordRows, profileRows] = await Promise.all([
+      clueIds.length
+        ? client().from("word_clues").select("id,clue").in("id", clueIds)
+        : Promise.resolve({ data: [], error: null }),
+      wordIds.length
+        ? client().from("words").select("id,word").in("id", wordIds)
+        : Promise.resolve({ data: [], error: null }),
+      userIds.length
+        ? client().from("profiles").select("id,display_name").in("id", userIds)
+        : Promise.resolve({ data: [], error: null }),
+    ]);
+    if (clueRows.error) throw clueRows.error;
+    if (wordRows.error) throw wordRows.error;
+    if (profileRows.error) throw profileRows.error;
+
+    const clues = new Map((clueRows.data ?? []).map((row) => [Number(row.id), String(row.clue)]));
+    const words = new Map((wordRows.data ?? []).map((row) => [Number(row.id), String(row.word)]));
+    const profiles = new Map(
+      (profileRows.data ?? []).map((row) => [String(row.id), String(row.display_name)]),
+    );
+
+    const views: ClueReportView[] = reports.map((report) => ({
+      ...report,
+      clue_text: report.clue_id !== null ? clues.get(report.clue_id) ?? null : null,
+      word: report.word_id !== null ? words.get(report.word_id) ?? null : null,
+      reporter_name: report.user_id ? profiles.get(report.user_id) ?? null : null,
+    }));
+    return views;
+  },
+
+  async resolveReport(reportId: number, resolvedBy: string | null) {
+    const { data, error } = await client()
+      .from("clue_reports")
+      .update({ resolved_at: new Date().toISOString(), resolved_by: resolvedBy })
+      .eq("id", reportId)
+      .select("id")
+      .maybeSingle();
+    if (error) throw error;
+    return Boolean(data);
+  },
+
+  async listCluesForAdmin(query: AdminClueQuery = {}) {
+    const limit = Math.min(Math.max(query.limit ?? 50, 1), 200);
+    const offset = Math.max(query.offset ?? 0, 0);
+    let request = client()
+      .from("admin_clues")
+      .select("*")
+      .order("word", { ascending: true })
+      .order("clue_id", { ascending: true })
+      .range(offset, offset + limit - 1);
+    const search = query.search?.trim().replace(/[%(),\\]/g, " ");
+    if (search) {
+      request = request.or(`word.ilike.%${search}%,clue.ilike.%${search}%`);
+    }
+    const { data, error } = await request;
+    if (error) throw error;
+    return (data ?? []).map((row) => ({
+      clue_id: Number(row.clue_id),
+      clue: String(row.clue),
+      style: isClueStyle(row.style) ? row.style : "definisi",
+      clue_active: Boolean(row.clue_active),
+      word_id: Number(row.word_id),
+      word: String(row.word),
+      word_active: Boolean(row.word_active),
+      difficulty: Number(row.difficulty) as 1 | 2 | 3,
+    }));
+  },
+
+  async setWordActive(wordId: number, active: boolean) {
+    const { data, error } = await client()
+      .from("words")
+      .update({ active })
+      .eq("id", wordId)
+      .select("id")
+      .maybeSingle();
+    if (error) throw error;
+    return Boolean(data);
+  },
+
+  async setClueActive(clueId: number, active: boolean) {
+    const { data, error } = await client()
+      .from("word_clues")
+      .update({ active })
+      .eq("id", clueId)
+      .select("id")
+      .maybeSingle();
+    if (error) throw error;
+    return Boolean(data);
   },
 };
 

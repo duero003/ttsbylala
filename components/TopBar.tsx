@@ -13,6 +13,8 @@ export function TopBar({ user }: { user: TopBarUser | null }) {
   const pathname = usePathname();
   const isLeaderboard = pathname.startsWith("/leaderboard");
   const isProfile = pathname.startsWith("/profil");
+  const isBattle = pathname.startsWith("/battle");
+  const isCoop = pathname.startsWith("/coop");
 
   return (
     <header className="topbar">
@@ -25,6 +27,20 @@ export function TopBar({ user }: { user: TopBarUser | null }) {
         </Link>
 
         <nav className="ml-auto hidden items-center gap-1 md:flex" aria-label="Navigasi utama">
+          <Link
+            href="/battle"
+            className={`nav-link ${isBattle ? "active" : ""}`}
+            aria-current={isBattle ? "page" : undefined}
+          >
+            Battle
+          </Link>
+          <Link
+            href="/coop"
+            className={`nav-link ${isCoop ? "active" : ""}`}
+            aria-current={isCoop ? "page" : undefined}
+          >
+            Bersama
+          </Link>
           <Link
             href="/leaderboard"
             className={`nav-link ${isLeaderboard ? "active" : ""}`}
@@ -121,6 +137,22 @@ const MOBILE_ITEMS = [
     ),
   },
   {
+    href: "/battle",
+    label: "Battle",
+    icon: (
+      <>
+        <path
+          d="M14.5 4.5 19 3l-1.5 4.5M9.5 19.5 5 21l1.5-4.5"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path d="m4 20 16-16M14 4h6v6M10 20H4v-6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+      </>
+    ),
+  },
+  {
     href: "/profil",
     label: "Profil",
     icon: (
@@ -140,7 +172,7 @@ export function MobileNav() {
       className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_94%,transparent)] pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
       aria-label="Navigasi bawah"
     >
-      <div className="mx-auto grid max-w-md grid-cols-4">
+      <div className="mx-auto grid max-w-md grid-cols-5">
         {MOBILE_ITEMS.map((item) => {
           const active =
             item.href === "/"

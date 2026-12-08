@@ -9,10 +9,13 @@
 - Tantangan harian yang sama untuk semua pengguna, diperbarui pukul 07.00 WIB
 - Login Google via Supabase Auth
 - Leaderboard: harian, mingguan, sepanjang waktu
+- Battle 1v1: dua pemain, papan sama, skor tertinggi menang
+- Main Bersama: satu papan untuk 2–4 pemain, isi kotak secara kolaboratif
 - Statistik pribadi: skor terbaik, streak, riwayat 10 puzzle terakhir
 - Pencapaian/badge otomatis dari riwayat skor
 - Hapus akun permanen langsung dari halaman profil
 - Bantuan: maksimal 3 per puzzle (buka huruf, buka kata, cek jawaban)
+- Panel admin untuk meninjau laporan petunjuk dan kata
 - Autosave & lanjutkan setelah tutup tab
 - Tema terang/gelap, PWA installable
 - Tanpa iklan, gratis untuk semua
@@ -101,6 +104,8 @@ npm run check:supabase
   - `puzzles/` — service sesi, evaluasi, skor
   - `scoring/` — rumus skor, statistik, leaderboard
   - `store/` — abstraksi penyimpanan (Supabase vs lokal)
+  - `multiplayer/` — store, layanan, dan tipe Battle/Main Bersama
+  - `admin/` — resolusi peran dan akses panel admin
   - `supabase/` — klien server/klien, profil
   - `validation.ts` — skema zod untuk input API
 - `scripts/` — utils dev (import kata, analisis, e2e tes)
@@ -111,8 +116,15 @@ npm run check:supabase
 Lihat `supabase/schema.sql` untuk tabel, kebijakan RLS, trigger, dan view.
 Untuk database yang sudah berjalan, terapkan migrasi berurutan:
 `supabase/migration-v1.1.sql`, `supabase/migration-v1.2.sql` (kolom `profiles.role`),
-`supabase/migration-v1.3.sql` (kolom `word_clues.style`), lalu
-`supabase/migration-v1.4.sql` (batas hari logis 07.00 WIB untuk kuota mini).
+`supabase/migration-v1.3.sql` (kolom `word_clues.style`),
+`supabase/migration-v1.4.sql` (batas hari logis 07.00 WIB untuk kuota mini),
+`supabase/migration-v1.5.sql` (laporan petunjuk dan view admin), lalu
+`supabase/migration-v1.6.sql` (tabel Battle 1v1 dan Main Bersama).
+
+Battle dan Main Bersama bekerja tanpa Supabase lewat penyimpanan lokal
+(`.data/multiplayer.json`) dengan sinkronisasi polling. Saat kredensial
+Supabase tersedia, room memakai tabel `battle_rooms`/`coop_rooms` beserta
+fungsi `merge_coop_cells` untuk menggabungkan isian pemain secara atomik.
 
 ## Pengembangan lebih lanjut
 

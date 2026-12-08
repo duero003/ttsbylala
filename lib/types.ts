@@ -158,6 +158,27 @@ export interface ClueReportRecord {
   ip_hash: string | null;
   reason: string | null;
   created_at: string;
+  resolved_at?: string | null;
+  resolved_by?: string | null;
+}
+
+/** Report row enriched with the clue/word text for the admin panel. */
+export interface ClueReportView extends ClueReportRecord {
+  clue_text: string | null;
+  word: string | null;
+  reporter_name: string | null;
+}
+
+/** Clue row joined with its word for moderation. */
+export interface AdminClueRow {
+  clue_id: number;
+  clue: string;
+  style: ClueStyle;
+  clue_active: boolean;
+  word_id: number;
+  word: string;
+  word_active: boolean;
+  difficulty: 1 | 2 | 3;
 }
 
 export interface LeaderboardRow {

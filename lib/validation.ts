@@ -87,6 +87,50 @@ export const leaderboardQuerySchema = z.object({
   period: z.enum(["daily", "weekly", "all"]).default("daily"),
 });
 
+export const adminResolveReportSchema = z.object({
+  resolved: z.boolean(),
+});
+
+export const adminModerateSchema = z.object({
+  target: z.enum(["clue", "word"], {
+    errorMap: () => ({ message: "Jenis konten tidak valid." }),
+  }),
+  id: z.number().int().positive(),
+  active: z.boolean(),
+});
+
+const roomNameSchema = z
+  .string({ required_error: "Nama pemain wajib diisi." })
+  .trim()
+  .min(1, "Nama pemain minimal 1 karakter.")
+  .max(20, "Nama pemain maksimal 20 karakter.");
+
+const roomCodeSchema = z
+  .string({ required_error: "Kode room wajib diisi." })
+  .trim()
+  .toUpperCase()
+  .regex(/^[A-Z0-9]{6}$/, "Kode room harus 6 karakter.");
+
+export const createRoomSchema = z.object({
+  level: levelSchema,
+  name: roomNameSchema,
+});
+
+export const joinRoomSchema = z.object({
+  code: roomCodeSchema,
+  name: roomNameSchema,
+});
+
+/** Multiplayer progress is a sparse patch: null means "clear this cell". */
+export const multiplayerProgressSchema = z.object({
+  cells: z.record(z.string(), z.union([progressCellSchema, z.null()])).optional(),
+  elapsedSeconds: elapsedSecondsSchema.optional(),
+});
+
+export const multiplayerFinishSchema = multiplayerProgressSchema.extend({
+  giveUp: z.boolean().optional(),
+});
+
 export function firstIssue(error: z.ZodError): string {
   return error.issues[0]?.message ?? "Data yang dikirim tidak valid.";
 }

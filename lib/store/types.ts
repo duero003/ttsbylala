@@ -1,5 +1,7 @@
 import type { Level } from "@/config/game";
 import type {
+  AdminClueRow,
+  ClueReportView,
   DailyPuzzleRecord,
   LeaderboardRow,
   ProfileRecord,
@@ -73,6 +75,17 @@ export interface LeaderboardResult {
   total: number;
 }
 
+export interface AdminClueQuery {
+  search?: string;
+  limit?: number;
+  offset?: number;
+}
+
+export interface AdminReportQuery {
+  includeResolved?: boolean;
+  limit?: number;
+}
+
 export interface Store {
   getWordBank(): Promise<WordRecord[]>;
 
@@ -104,4 +117,11 @@ export interface Store {
   createReport(input: CreateReportInput): Promise<boolean>;
   countReportsSince(identity: ReportIdentity, sinceIso: string): Promise<number>;
   hasReportedClue(clueId: number, identity: ReportIdentity): Promise<boolean>;
+
+  /** Admin moderation tools. */
+  listReports(query?: AdminReportQuery): Promise<ClueReportView[]>;
+  resolveReport(reportId: number, resolvedBy: string | null): Promise<boolean>;
+  listCluesForAdmin(query?: AdminClueQuery): Promise<AdminClueRow[]>;
+  setWordActive(wordId: number, active: boolean): Promise<boolean>;
+  setClueActive(clueId: number, active: boolean): Promise<boolean>;
 }

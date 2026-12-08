@@ -163,6 +163,10 @@ export const RATE_LIMITS = {
   hint: 60,
   report: 10,
   deleteAccount: 5,
+  createRoom: 20,
+  joinRoom: 40,
+  roomPoll: 5000,
+  roomSave: 2000,
 } as const;
 
 export const DAILY = {
