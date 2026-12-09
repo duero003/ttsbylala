@@ -10,12 +10,9 @@
   --text: #2a1a1d;
   --muted: #7a6a6d;
   --border: #e9dddf;
-  --cell-blocked: #4a0012;
   --cell-filled: #800020;
   --cell-filled-word: #97203d;
   --cell-filled-active: #aa2b4b;
-  --cell-active: #f3e3e7;
-  --cell-word: #faf0f2;
   --correct: #2e7d32;
   --wrong: #c62828;
   --warning: #a15c00;
@@ -35,12 +32,9 @@
   --text: #f3e9eb;
   --muted: #a99598;
   --border: #3a2a2d;
-  --cell-blocked: #2e0a12;
   --cell-filled: #8f1733;
   --cell-filled-word: #a62545;
   --cell-filled-active: #c2365a;
-  --cell-active: #3a2128;
-  --cell-word: #2c1a1f;
   --correct: #66bb6a;
   --wrong: #ef5350;
   --warning: #e0a100;
@@ -699,10 +693,19 @@ body:has(.play-screen) nav[aria-label="Navigasi bawah"] {
   transition: background-color 100ms ease, color 100ms ease, box-shadow 100ms ease;
 }
 
+/* Blocked boxes act as holes: they take the page surface so only the
+   fillable burgundy boxes stand out. */
 .crossword-cell.blocked {
-  background: var(--cell-blocked);
-  border-color: var(--cell-blocked);
+  background: var(--surface);
+  border-color: var(--border);
   cursor: default;
+}
+
+/* Fillable boxes are burgundy from the start; letters are always white. */
+.crossword-cell.playable {
+  background: var(--cell-filled);
+  border-color: var(--cell-filled);
+  color: #fff;
 }
 
 /* Pencil mode styling (PRD 18.4) */
@@ -742,21 +745,25 @@ body:has(.play-screen) nav[aria-label="Navigasi bawah"] {
 }
 
 .crossword-cell.playable.in-word {
-  background: var(--cell-word);
+  background: var(--cell-filled-word);
+  border-color: var(--cell-filled-word);
 }
 
 .crossword-cell.playable.active {
-  background: var(--cell-active);
-  box-shadow: inset 0 0 0 2px var(--primary);
+  background: var(--cell-filled-active);
+  border-color: var(--cell-filled-active);
+  box-shadow: inset 0 0 0 2px #fff;
   z-index: 1;
 }
 
 .crossword-cell.confirmed {
-  background: color-mix(in srgb, var(--correct) 14%, var(--surface));
+  background: var(--cell-filled);
+  border-color: var(--cell-filled);
+  box-shadow: inset 0 0 0 2px var(--correct);
 }
 
 .crossword-cell.confirmed .letter {
-  color: var(--correct);
+  color: #fff;
 }
 
 .crossword-cell.locked::after {
@@ -767,13 +774,14 @@ body:has(.play-screen) nav[aria-label="Navigasi bawah"] {
   width: 4px;
   height: 4px;
   border-radius: 999px;
-  background: var(--primary);
+  background: #fff;
   opacity: 0.7;
 }
 
 .crossword-cell.wrong {
   animation: shake 320ms ease;
-  background: color-mix(in srgb, var(--wrong) 20%, var(--surface));
+  background: color-mix(in srgb, var(--wrong) 62%, var(--cell-filled));
+  color: #fff;
   box-shadow: inset 0 0 0 2px var(--wrong);
 }
 
@@ -791,58 +799,20 @@ body:has(.play-screen) nav[aria-label="Navigasi bawah"] {
   font-size: calc(var(--cell) * 0.26);
   font-weight: 700;
   line-height: 1;
-  color: var(--muted);
+  color: rgb(255 255 255 / 0.78);
   pointer-events: none;
 }
 
 .crossword-cell.active .cell-number {
-  color: var(--primary);
+  color: #fff;
 }
 
 /* ---------- Inverted grid ----------
-   Empty boxes stay white; boxes with a letter become burgundy with white
-   text. Highlight, pencil, wrong, and confirmed states still read on top. */
-.crossword-cell.playable.has-letter {
-  background: var(--cell-filled);
-  border-color: var(--cell-filled);
-  color: #fff;
-}
+   Fillable boxes are burgundy all the time with white text; blocked boxes
+   stay on the page surface so the answer area reads as one burgundy field.
+   Active, in-word, pencil, wrong, and confirmed states are styled above. */
 
-.crossword-cell.playable.has-letter.in-word {
-  background: var(--cell-filled-word);
-  border-color: var(--cell-filled-word);
-}
 
-.crossword-cell.playable.has-letter.confirmed {
-  background: var(--cell-filled);
-  border-color: var(--cell-filled);
-  box-shadow: inset 0 0 0 2px var(--correct);
-}
-
-.crossword-cell.playable.has-letter.confirmed .letter {
-  color: #fff;
-}
-
-.crossword-cell.playable.has-letter.active {
-  background: var(--cell-filled-active);
-  border-color: var(--cell-filled-active);
-  box-shadow: inset 0 0 0 2px #fff;
-}
-
-.crossword-cell.playable.has-letter.active .cell-number,
-.crossword-cell.playable.has-letter .cell-number {
-  color: rgb(255 255 255 / 0.78);
-}
-
-.crossword-cell.playable.has-letter.locked::after {
-  background: #fff;
-}
-
-.crossword-cell.playable.has-letter.wrong {
-  background: color-mix(in srgb, var(--wrong) 62%, var(--cell-filled));
-  border-color: var(--wrong);
-  color: #fff;
-}
 
 .crossword-cell .letter.pop {
   animation: letter-pop 140ms ease;
