@@ -4,6 +4,10 @@ import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { getMultiplayerStore } from "@/lib/multiplayer";
 import {
+  applyBattleHint,
+  applyCoopHint,
+  checkBattlePlayer,
+  checkCoopPlayer,
   countFilled,
   createBattleRoom,
   createCoopRoom,
@@ -187,6 +191,53 @@ describe("battle 1v1", () => {
     expect(view.winnerSlot).toBe(0);
     expect(view.players.find((player) => player.slot === 1)?.gaveUp).toBe(true);
   });
+
+  it("reveals hints server-side, locks letters, and counts Cek as a hint", async () => {
+    const created = await createBattleRoom("mini7", { name: "Andi", userId: null });
+    const joined = await joinBattleRoom(created.code, { name: "Budi", userId: null });
+    if ("error" in joined) throw new Error(joined.error);
+    const started = await startBattleRoom(created.roomId, created.token);
+    if ("error" in started) throw new Error(started.error);
+
+    const store = getMultiplayerStore();
+    const room = await store.getBattle(created.roomId);
+    const entry = room!.solution.entries[0];
+    const key = `${entry.row},${entry.col}`;
+    const letter = room!.solution.grid[entry.row]?.[entry.col];
+
+    const hinted = await applyBattleHint(created.roomId, created.token, {
+      type: "letter",
+      row: entry.row,
+      col: entry.col,
+      direction: entry.direction,
+    });
+    if ("error" in hinted) throw new Error(hinted.error);
+    expect(hinted.revealedCells[key]).toBe(letter);
+    expect(hinted.hintsRemaining).toBe(2);
+    expect(hinted.room.players[0].locked).toContain(key);
+
+    const view = serializeBattleRoom(hinted.room, created.token);
+    expect(view.me?.locked).toContain(key);
+    expect(view.me?.hintsRemaining).toBe(2);
+    expect(JSON.stringify(view)).not.toContain("solution");
+
+    // A locked letter cannot be erased by a later save.
+    const erased = await saveBattleProgress(created.roomId, created.token, {
+      cells: { [key]: null },
+      elapsedSeconds: 12,
+    });
+    if ("error" in erased) throw new Error(erased.error);
+    expect(erased.players[0].cells[key]).toBeDefined();
+
+    const checked = await checkBattlePlayer(created.roomId, created.token, {
+      cells: {},
+      elapsedSeconds: 13,
+    });
+    if ("error" in checked) throw new Error(checked.error);
+    expect(checked.complete).toBe(false);
+    expect(checked.emptyCells).toBeGreaterThan(0);
+    expect(checked.hintsRemaining).toBe(1);
+  });
 });
 
 describe("co-op", () => {
@@ -251,5 +302,50 @@ describe("co-op", () => {
     expect(view.joined).toBe(true);
     expect(view.players.find((player) => player.isMe)?.slot).toBe(1);
     expect(view.cells).toEqual(cells);
+  });
+
+  it("shares hints on the team board and supports giving up with a full reveal", async () => {
+    const created = await createCoopRoom("mini7", { name: "Andi", userId: null });
+    const joined = await joinCoopRoom(created.code, { name: "Budi", userId: null });
+    if ("error" in joined) throw new Error(joined.error);
+    const started = await startCoopRoom(created.roomId, created.token);
+    if ("error" in started) throw new Error(started.error);
+
+    const store = getMultiplayerStore();
+    const room = await store.getCoop(created.roomId);
+    const entry = room!.solution.entries[0];
+    const key = `${entry.row},${entry.col}`;
+    const letter = room!.solution.grid[entry.row]?.[entry.col];
+
+    const hinted = await applyCoopHint(created.roomId, created.token, {
+      type: "letter",
+      row: entry.row,
+      col: entry.col,
+      direction: entry.direction,
+    });
+    if ("error" in hinted) throw new Error(hinted.error);
+    expect(hinted.room.cells[key]).toEqual({ letter, pencil: false });
+    expect(hinted.hintsRemaining).toBe(2);
+
+    const checked = await checkCoopPlayer(created.roomId, joined.token, {
+      cells: {},
+      elapsedSeconds: 9,
+    });
+    if ("error" in checked) throw new Error(checked.error);
+    expect(checked.hintsRemaining).toBe(1);
+
+    const gaveUp = await finishCoopRoom(created.roomId, joined.token, {
+      cells: {},
+      elapsedSeconds: 20,
+      giveUp: true,
+    });
+    if ("error" in gaveUp) throw new Error(gaveUp.error);
+    expect(gaveUp.gaveUp).toBe(true);
+    expect(gaveUp.room.status).toBe("finished");
+    expect(countFilled(gaveUp.room.cells)).toBe(playableCellCount(gaveUp.room.layout));
+
+    const view = serializeCoopRoom(gaveUp.room, joined.token);
+    expect(view.gaveUp).toBe(true);
+    expect(view.players.find((player) => player.isMe)?.gaveUp).toBe(true);
   });
 });

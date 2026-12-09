@@ -357,11 +357,12 @@ export const localStore: Store = {
     });
   },
 
-  async updateProfile(userId: string, displayName: string) {
+  async updateProfile(userId: string, patch) {
     return withDb((db) => {
       const profile = db.profiles.find((item) => item.id === userId);
       if (!profile) return null;
-      profile.display_name = displayName;
+      if (patch.displayName !== undefined) profile.display_name = patch.displayName;
+      if (patch.avatarUrl !== undefined) profile.avatar_url = patch.avatarUrl;
       return profile;
     });
   },

@@ -10,7 +10,10 @@
   --text: #2a1a1d;
   --muted: #7a6a6d;
   --border: #e9dddf;
-  --cell-blocked: #800020;
+  --cell-blocked: #4a0012;
+  --cell-filled: #800020;
+  --cell-filled-word: #97203d;
+  --cell-filled-active: #aa2b4b;
   --cell-active: #f3e3e7;
   --cell-word: #faf0f2;
   --correct: #2e7d32;
@@ -32,7 +35,10 @@
   --text: #f3e9eb;
   --muted: #a99598;
   --border: #3a2a2d;
-  --cell-blocked: #5c081a;
+  --cell-blocked: #2e0a12;
+  --cell-filled: #8f1733;
+  --cell-filled-word: #a62545;
+  --cell-filled-active: #c2365a;
   --cell-active: #3a2128;
   --cell-word: #2c1a1f;
   --correct: #66bb6a;
@@ -319,17 +325,52 @@ textarea {
   font-size: 20px;
 }
 
-.wordmark-mark {
-  display: inline-grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
+.wordmark-logo {
+  display: block;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  object-fit: contain;
   border-radius: 10px;
-  background: var(--primary);
-  color: #fff;
-  font-size: 13px;
-  font-weight: 900;
-  letter-spacing: 0.02em;
+}
+
+.home-btn {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  color: var(--muted);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.home-btn:hover,
+.home-btn.active {
+  background: var(--surface-2);
+  color: var(--primary);
+}
+
+@media (max-width: 420px) {
+  .topbar-inner {
+    gap: 8px;
+  }
+
+  .wordmark {
+    font-size: 18px;
+    gap: 7px;
+  }
+
+  .wordmark-logo {
+    width: 32px;
+    height: 32px;
+  }
+
+  .home-btn {
+    width: 34px;
+    height: 34px;
+  }
 }
 
 .nav-link {
@@ -758,6 +799,51 @@ body:has(.play-screen) nav[aria-label="Navigasi bawah"] {
   color: var(--primary);
 }
 
+/* ---------- Inverted grid ----------
+   Empty boxes stay white; boxes with a letter become burgundy with white
+   text. Highlight, pencil, wrong, and confirmed states still read on top. */
+.crossword-cell.playable.has-letter {
+  background: var(--cell-filled);
+  border-color: var(--cell-filled);
+  color: #fff;
+}
+
+.crossword-cell.playable.has-letter.in-word {
+  background: var(--cell-filled-word);
+  border-color: var(--cell-filled-word);
+}
+
+.crossword-cell.playable.has-letter.confirmed {
+  background: var(--cell-filled);
+  border-color: var(--cell-filled);
+  box-shadow: inset 0 0 0 2px var(--correct);
+}
+
+.crossword-cell.playable.has-letter.confirmed .letter {
+  color: #fff;
+}
+
+.crossword-cell.playable.has-letter.active {
+  background: var(--cell-filled-active);
+  border-color: var(--cell-filled-active);
+  box-shadow: inset 0 0 0 2px #fff;
+}
+
+.crossword-cell.playable.has-letter.active .cell-number,
+.crossword-cell.playable.has-letter .cell-number {
+  color: rgb(255 255 255 / 0.78);
+}
+
+.crossword-cell.playable.has-letter.locked::after {
+  background: #fff;
+}
+
+.crossword-cell.playable.has-letter.wrong {
+  background: color-mix(in srgb, var(--wrong) 62%, var(--cell-filled));
+  border-color: var(--wrong);
+  color: #fff;
+}
+
 .crossword-cell .letter.pop {
   animation: letter-pop 140ms ease;
 }
@@ -1177,6 +1263,83 @@ body:has(.play-screen) nav[aria-label="Navigasi bawah"] {
   flex: none;
 }
 
+.avatar-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (min-width: 560px) {
+  .avatar-grid {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+}
+
+.avatar-option {
+  position: relative;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  border-radius: 14px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color 120ms ease, transform 120ms ease, box-shadow 120ms ease;
+}
+
+.avatar-option:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+  box-shadow: var(--shadow-sm);
+}
+
+.avatar-option.active {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 22%, transparent);
+}
+
+.avatar-option:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.avatar-option img {
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  object-fit: cover;
+  display: block;
+}
+
+.avatar-option-busy {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: rgb(20 8 12 / 0.45);
+  color: #fff;
+  font-weight: 900;
+  font-size: 18px;
+}
+
+.avatar-option-check {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+}
+
 .stat-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -1359,11 +1522,59 @@ body:has(.play-screen) nav[aria-label="Navigasi bawah"] {
 
 .mp-header {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px 12px;
   flex-shrink: 0;
   padding-bottom: 8px;
+}
+
+.mp-header-main {
+  min-width: 0;
+  flex: 1 1 220px;
+}
+
+.mp-header-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.mp-header-sub {
+  margin-top: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.mp-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  margin-left: auto;
+}
+
+@media (max-width: 560px) {
+  .mp-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .mp-header-main {
+    flex: 1 1 auto;
+  }
+
+  .mp-header-actions {
+    width: 100%;
+    margin-left: 0;
+    justify-content: space-between;
+  }
 }
 
 .mp-players {

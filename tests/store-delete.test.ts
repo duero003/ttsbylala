@@ -84,6 +84,16 @@ describe("account deletion", () => {
     expect(profile?.role).toBe("user");
     expect(await store.hasReportedClue(11, { userId: USER_ID, ipHash: null })).toBe(true);
 
+    const avatarUpdated = await store.updateProfile(USER_ID, {
+      avatarUrl: "/avatars/avatar-3.png",
+    });
+    expect(avatarUpdated?.avatar_url).toBe("/avatars/avatar-3.png");
+    expect(avatarUpdated?.display_name).toBe("Hapus Aku");
+
+    const nameUpdated = await store.updateProfile(USER_ID, { displayName: "Nama Baru" });
+    expect(nameUpdated?.display_name).toBe("Nama Baru");
+    expect(nameUpdated?.avatar_url).toBe("/avatars/avatar-3.png");
+
     await store.deleteUserData(USER_ID);
 
     expect(await store.getProfile(USER_ID)).toBeNull();

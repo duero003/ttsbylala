@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AvatarPicker } from "@/components/AvatarPicker";
 import { DeleteAccountCard } from "@/components/DeleteAccountCard";
 import { ProfileForm } from "@/components/ProfileForm";
-import { LEVEL_ORDER, LEVELS } from "@/config/game";
+import { isAvatarUrl, LEVEL_ORDER, LEVELS } from "@/config/game";
 import { resolveRole } from "@/config/roles";
 import {
   formatDateTime,
@@ -112,6 +113,21 @@ export default async function ProfilePage() {
         </div>
 
         <ProfileForm initialName={displayName} />
+
+        <div className="mt-5 border-t border-[var(--border)] pt-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-sm font-extrabold">Avatar chibi</h2>
+            <span className="muted text-xs">Pilih satu dari 10 avatar</span>
+          </div>
+          <p className="muted mt-0.5 text-xs">
+            Avatar tersimpan di akunmu dan tampil di header serta papan skor.
+          </p>
+          <div className="mt-3">
+            <AvatarPicker
+              currentAvatarUrl={avatarUrl && isAvatarUrl(avatarUrl) ? avatarUrl : null}
+            />
+          </div>
+        </div>
       </section>
 
       <section className="mt-6" aria-labelledby="stats-title">

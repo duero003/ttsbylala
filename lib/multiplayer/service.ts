@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
-import type { Level } from "@/config/game";
+import { HINTS, type Level } from "@/config/game";
 import { generatePuzzle } from "@/lib/generator";
-import { computeElapsedSeconds, computeScore } from "@/lib/scoring";
+import { canUseHint, computeElapsedSeconds, computeScore, hintsTotal } from "@/lib/scoring";
 import { getStore } from "@/lib/store";
-import { normalizeCell } from "@/lib/puzzles/service";
-import type { CellProgressValue, SafeLayout, Solution } from "@/lib/types";
+import { entryCellKeys, normalizeCell } from "@/lib/puzzles/service";
+import type { CellProgressValue, Direction, HintUsage, SafeLayout, Solution } from "@/lib/types";
 import { getMultiplayerStore } from "./index";
 import type {
   BattlePlayerRecord,
@@ -218,6 +218,19 @@ function mergeCells(
   return merged;
 }
 
+/** Hint-revealed letters can never be overwritten or deleted by the client. */
+function mergeBattleCells(
+  player: BattlePlayerRecord,
+  incoming: Record<string, CellProgressValue | null>,
+): Record<string, CellProgressValue> {
+  const merged = mergeCells(player.cells, incoming);
+  for (const key of player.locked ?? []) {
+    const value = player.cells[key];
+    if (value) merged[key] = value;
+  }
+  return merged;
+}
+
 export async function saveBattleProgress(
   roomId: string,
   token: string,
@@ -231,7 +244,7 @@ export async function saveBattleProgress(
   if (room.status !== "active") {
     return { error: "Battle belum berjalan.", status: 409 };
   }
-  const cells = mergeCells(me.cells, input.cells);
+  const cells = mergeBattleCells(me, input.cells);
   const updated = await store.updateBattlePlayer(roomId, me.slot, {
     cells,
     elapsedSeconds: Math.max(0, Math.floor(input.elapsedSeconds)),
@@ -255,6 +268,187 @@ function evaluateSolution(solution: Solution, cells: Record<string, CellProgress
   });
 
   return { correct: wrongCells.length === 0 && emptyCells === 0, wrongCells, emptyCells };
+}
+
+export interface RoomHintInput {
+  type: "letter" | "word";
+  row: number;
+  col: number;
+  direction: Direction;
+}
+
+export interface RoomHintResult {
+  cells: Record<string, CellProgressValue>;
+  locked: string[];
+  hints: HintUsage;
+  entryNumber: number;
+  revealedCells: Record<string, string>;
+  hintsRemaining: number;
+}
+
+export function emptyHints(): HintUsage {
+  return { checks: 0, letters: 0, words: 0 };
+}
+
+/**
+ * Shared server-side hint reveal for battle and co-op. The solution never
+ * leaves the server; only the revealed letters travel to the browser.
+ */
+export function revealRoomHint(
+  solution: Solution,
+  currentCells: Record<string, CellProgressValue>,
+  currentLocked: string[],
+  hints: HintUsage,
+  input: RoomHintInput,
+): RoomHintResult | { error: string; status: number } {
+  if (!canUseHint(hints)) {
+    return {
+      error: `Batas bantuan sudah habis. Maksimal ${HINTS.maxPerPuzzle} bantuan per puzzle.`,
+      status: 409,
+    };
+  }
+
+  const entry = solution.entries.find(
+    (candidate) =>
+      candidate.direction === input.direction &&
+      entryCellKeys(candidate).includes(`${input.row},${input.col}`),
+  );
+  if (!entry) return { error: "Kotak atau arah tidak valid.", status: 400 };
+
+  const keys = entryCellKeys(entry);
+  const targetKeys =
+    input.type === "word" ? keys : [`${input.row},${input.col}`];
+
+  const lockedSet = new Set(currentLocked);
+  if (targetKeys.every((key) => lockedSet.has(key))) {
+    return { error: "Bagian ini sudah terbuka.", status: 409 };
+  }
+  const alreadyCorrect = targetKeys.every((key) => {
+    const [r, c] = key.split(",").map(Number);
+    return normalizeCell(currentCells[key]) === solution.grid[r]?.[c];
+  });
+  if (alreadyCorrect) {
+    return { error: "Jawaban bagian ini sudah benar.", status: 409 };
+  }
+
+  const cells = { ...currentCells };
+  const revealedCells: Record<string, string> = {};
+  for (const key of targetKeys) {
+    const [r, c] = key.split(",").map(Number);
+    const letter = solution.grid[r]?.[c];
+    if (!letter) continue;
+    cells[key] = { letter, pencil: false };
+    lockedSet.add(key);
+    revealedCells[key] = letter;
+  }
+
+  const nextHints: HintUsage =
+    input.type === "word"
+      ? { ...hints, words: hints.words + 1 }
+      : { ...hints, letters: hints.letters + 1 };
+
+  return {
+    cells,
+    locked: [...lockedSet].sort(),
+    hints: nextHints,
+    entryNumber: entry.number,
+    revealedCells,
+    hintsRemaining: Math.max(0, HINTS.maxPerPuzzle - hintsTotal(nextHints)),
+  };
+}
+
+export async function applyBattleHint(
+  roomId: string,
+  token: string,
+  input: RoomHintInput,
+): Promise<
+  | {
+      room: BattleRoomRecord;
+      revealedCells: Record<string, string>;
+      entryNumber: number;
+      hintsRemaining: number;
+    }
+  | { error: string; status: number }
+> {
+  const store = getMultiplayerStore();
+  const room = await store.getBattle(roomId);
+  if (!room) return { error: "Ruang battle tidak ditemukan.", status: 404 };
+  const me = room.players.find((player) => player.token === token);
+  if (!me) return { error: "Kamu bukan pemain di ruang ini.", status: 403 };
+  if (room.status !== "active") return { error: "Battle belum berjalan.", status: 409 };
+  if (me.finished) return { error: "Kamu sudah menyelesaikan papan ini.", status: 409 };
+
+  const result = revealRoomHint(
+    room.solution,
+    me.cells,
+    me.locked ?? [],
+    me.hints ?? emptyHints(),
+    input,
+  );
+  if ("error" in result) return result;
+
+  const updated = await store.updateBattlePlayer(roomId, me.slot, {
+    cells: result.cells,
+    locked: result.locked,
+    hints: result.hints,
+    lastSeenAt: new Date().toISOString(),
+  });
+  if (!updated) return { error: "Ruang battle tidak ditemukan.", status: 404 };
+  return {
+    room: updated,
+    revealedCells: result.revealedCells,
+    entryNumber: result.entryNumber,
+    hintsRemaining: result.hintsRemaining,
+  };
+}
+
+export async function checkBattlePlayer(
+  roomId: string,
+  token: string,
+  input: ProgressInput,
+): Promise<
+  | {
+      room: BattleRoomRecord;
+      wrongCells: Array<{ row: number; col: number }>;
+      emptyCells: number;
+      complete: boolean;
+      hintsRemaining: number;
+    }
+  | { error: string; status: number }
+> {
+  const store = getMultiplayerStore();
+  const room = await store.getBattle(roomId);
+  if (!room) return { error: "Ruang battle tidak ditemukan.", status: 404 };
+  const me = room.players.find((player) => player.token === token);
+  if (!me) return { error: "Kamu bukan pemain di ruang ini.", status: 403 };
+  if (room.status !== "active") return { error: "Battle belum berjalan.", status: 409 };
+
+  const hints = me.hints ?? emptyHints();
+  if (!canUseHint(hints)) {
+    return {
+      error: `Batas bantuan sudah habis. Maksimal ${HINTS.maxPerPuzzle} bantuan per puzzle.`,
+      status: 409,
+    };
+  }
+
+  const cells = mergeBattleCells(me, input.cells);
+  const evaluation = evaluateSolution(room.solution, cells);
+  const nextHints: HintUsage = { ...hints, checks: hints.checks + 1 };
+  const updated = await store.updateBattlePlayer(roomId, me.slot, {
+    cells,
+    hints: nextHints,
+    elapsedSeconds: Math.max(0, Math.floor(input.elapsedSeconds)),
+    lastSeenAt: new Date().toISOString(),
+  });
+  if (!updated) return { error: "Ruang battle tidak ditemukan.", status: 404 };
+
+  return {
+    room: updated,
+    wrongCells: evaluation.wrongCells,
+    emptyCells: evaluation.emptyCells,
+    complete: evaluation.correct,
+    hintsRemaining: Math.max(0, HINTS.maxPerPuzzle - hintsTotal(nextHints)),
+  };
 }
 
 export async function finishBattlePlayer(
@@ -291,7 +485,7 @@ export async function finishBattlePlayer(
     };
   }
 
-  const cells = mergeCells(me.cells, input.cells);
+  const cells = mergeBattleCells(me, input.cells);
   if (!input.giveUp) {
     const evaluation = evaluateSolution(room.solution, cells);
     if (!evaluation.correct) {
@@ -315,7 +509,11 @@ export async function finishBattlePlayer(
       });
   const score = input.giveUp
     ? 0
-    : computeScore({ level: room.level, elapsedSeconds, hints: { checks: 0, letters: 0, words: 0 } });
+    : computeScore({
+        level: room.level,
+        elapsedSeconds,
+        hints: me.hints ?? emptyHints(),
+      });
 
   const updated = await store.updateBattlePlayer(roomId, me.slot, {
     cells,
@@ -323,6 +521,7 @@ export async function finishBattlePlayer(
     finished: true,
     finishedAt: now.toISOString(),
     score,
+    gaveUp: Boolean(input.giveUp),
     lastSeenAt: now.toISOString(),
   });
   if (!updated) return { error: "Ruang battle tidak ditemukan.", status: 404 };
@@ -402,7 +601,7 @@ export function serializeBattleRoom(room: BattleRoomRecord, token: string | null
       totalCells,
       elapsedSeconds: player.elapsedSeconds,
       finished: player.finished,
-      gaveUp: player.finished && player.score === 0,
+      gaveUp: Boolean(player.gaveUp ?? (player.finished && player.score === 0)),
       score: player.finished ? player.score : null,
     })),
     startedAt: room.startedAt,
@@ -416,6 +615,11 @@ export function serializeBattleRoom(room: BattleRoomRecord, token: string | null
           elapsedSeconds: me.elapsedSeconds,
           finished: me.finished,
           score: me.score,
+          hintsRemaining: Math.max(
+            0,
+            HINTS.maxPerPuzzle - hintsTotal(me.hints ?? emptyHints()),
+          ),
+          locked: me.locked ?? [],
         }
       : null,
   };
@@ -525,11 +729,12 @@ export async function saveCoopProgress(
 export async function finishCoopRoom(
   roomId: string,
   token: string,
-  input: ProgressInput,
+  input: ProgressInput & { giveUp?: boolean },
 ): Promise<
   | {
       room: CoopRoomRecord;
       correct: boolean;
+      gaveUp?: boolean;
       wrongCells?: Array<{ row: number; col: number }>;
       emptyCells?: number;
     }
@@ -541,6 +746,27 @@ export async function finishCoopRoom(
   const me = room.players.find((player) => player.token === token);
   if (!me) return { error: "Kamu bukan pemain di ruang ini.", status: 403 };
   if (room.status === "finished") return { room, correct: true };
+
+  if (input.giveUp) {
+    const revealed: Record<string, CellProgressValue> = {};
+    room.solution.grid.forEach((row, r) => {
+      row.forEach((letter, c) => {
+        if (letter) revealed[`${r},${c}`] = { letter, pencil: false };
+      });
+    });
+    const players = room.players.map((player) =>
+      player.slot === me.slot ? { ...player, gaveUp: true } : player,
+    );
+    await store.setCoopPlayers(roomId, players);
+    const updated = await store.updateCoopRoom(roomId, {
+      cells: revealed,
+      status: "finished",
+      finishedAt: new Date().toISOString(),
+      elapsedSeconds: Math.max(0, Math.floor(input.elapsedSeconds)),
+    });
+    if (!updated) return { error: "Ruang bersama tidak ditemukan.", status: 404 };
+    return { room: updated, correct: true, gaveUp: true };
+  }
 
   const cells = mergeCells(room.cells, input.cells);
   const evaluation = evaluateSolution(room.solution, cells);
@@ -564,9 +790,143 @@ export async function finishCoopRoom(
   return { room: updated, correct: true };
 }
 
+function coopHintsUsed(room: CoopRoomRecord): HintUsage {
+  return room.players.reduce<HintUsage>(
+    (total, player) => {
+      const hints = player.hints ?? emptyHints();
+      return {
+        checks: total.checks + hints.checks,
+        letters: total.letters + hints.letters,
+        words: total.words + hints.words,
+      };
+    },
+    emptyHints(),
+  );
+}
+
+export function coopHintsRemaining(room: CoopRoomRecord): number {
+  return Math.max(0, HINTS.maxPerPuzzle - hintsTotal(coopHintsUsed(room)));
+}
+
+export async function applyCoopHint(
+  roomId: string,
+  token: string,
+  input: RoomHintInput,
+): Promise<
+  | {
+      room: CoopRoomRecord;
+      revealedCells: Record<string, string>;
+      entryNumber: number;
+      hintsRemaining: number;
+    }
+  | { error: string; status: number }
+> {
+  const store = getMultiplayerStore();
+  const room = await store.getCoop(roomId);
+  if (!room) return { error: "Ruang bersama tidak ditemukan.", status: 404 };
+  const me = room.players.find((player) => player.token === token);
+  if (!me) return { error: "Kamu bukan pemain di ruang ini.", status: 403 };
+  if (room.status === "finished") return { error: "Sesi ini sudah selesai.", status: 409 };
+
+  const totalHints = coopHintsUsed(room);
+  if (!canUseHint(totalHints)) {
+    return {
+      error: `Batas bantuan sudah habis. Maksimal ${HINTS.maxPerPuzzle} bantuan per puzzle.`,
+      status: 409,
+    };
+  }
+
+  const result = revealRoomHint(
+    room.solution,
+    room.cells,
+    [],
+    totalHints,
+    input,
+  );
+  if ("error" in result) return result;
+
+  const players = room.players.map((player) => {
+    if (player.slot !== me.slot) return player;
+    const used = player.hints ?? emptyHints();
+    return {
+      ...player,
+      hints:
+        input.type === "word"
+          ? { ...used, words: used.words + 1 }
+          : { ...used, letters: used.letters + 1 },
+    };
+  });
+  await store.setCoopPlayers(roomId, players);
+
+  const patch: Record<string, CellProgressValue | null> = {};
+  for (const [key, letter] of Object.entries(result.revealedCells)) {
+    patch[key] = { letter, pencil: false };
+  }
+  const updated = await store.mergeCoopCells(roomId, patch, room.elapsedSeconds);
+  if (!updated) return { error: "Ruang bersama tidak ditemukan.", status: 404 };
+  return {
+    room: updated,
+    revealedCells: result.revealedCells,
+    entryNumber: result.entryNumber,
+    hintsRemaining: Math.max(
+      0,
+      HINTS.maxPerPuzzle - hintsTotal(coopHintsUsed(updated)),
+    ),
+  };
+}
+
+export async function checkCoopPlayer(
+  roomId: string,
+  token: string,
+  input: ProgressInput,
+): Promise<
+  | {
+      room: CoopRoomRecord;
+      wrongCells: Array<{ row: number; col: number }>;
+      emptyCells: number;
+      complete: boolean;
+      hintsRemaining: number;
+    }
+  | { error: string; status: number }
+> {
+  const store = getMultiplayerStore();
+  const room = await store.getCoop(roomId);
+  if (!room) return { error: "Ruang bersama tidak ditemukan.", status: 404 };
+  const me = room.players.find((player) => player.token === token);
+  if (!me) return { error: "Kamu bukan pemain di ruang ini.", status: 403 };
+  if (room.status === "finished") return { error: "Sesi ini sudah selesai.", status: 409 };
+
+  if (!canUseHint(coopHintsUsed(room))) {
+    return {
+      error: `Batas bantuan sudah habis. Maksimal ${HINTS.maxPerPuzzle} bantuan per puzzle.`,
+      status: 409,
+    };
+  }
+
+  const cells = mergeCells(room.cells, input.cells);
+  const evaluation = evaluateSolution(room.solution, cells);
+  const players = room.players.map((player) => {
+    if (player.slot !== me.slot) return player;
+    const used = player.hints ?? emptyHints();
+    return { ...player, hints: { ...used, checks: used.checks + 1 } };
+  });
+  await store.setCoopPlayers(roomId, players);
+  const updated = await store.mergeCoopCells(roomId, input.cells, input.elapsedSeconds);
+  if (!updated) return { error: "Ruang bersama tidak ditemukan.", status: 404 };
+
+  return {
+    room: updated,
+    wrongCells: evaluation.wrongCells,
+    emptyCells: evaluation.emptyCells,
+    complete: evaluation.correct,
+    hintsRemaining: coopHintsRemaining(updated),
+  };
+}
+
 export function serializeCoopRoom(room: CoopRoomRecord, token: string | null): CoopRoomView {
   const me = token ? room.players.find((player) => player.token === token) ?? null : null;
   const now = Date.now();
+  const hintsRemaining = coopHintsRemaining(room);
   return {
     code: room.code,
     level: room.level,
@@ -577,11 +937,25 @@ export function serializeCoopRoom(room: CoopRoomRecord, token: string | null): C
       name: player.name,
       isMe: player.slot === me?.slot,
       online: now - new Date(player.lastSeenAt).getTime() < 30_000,
+      gaveUp: Boolean(player.gaveUp),
     })),
     cells: room.cells,
     elapsedSeconds: room.elapsedSeconds,
     startedAt: room.startedAt,
     finishedAt: room.finishedAt,
     joined: Boolean(me),
+    hintsRemaining,
+    gaveUp: room.players.some((player) => Boolean(player.gaveUp)),
+    me: me
+      ? {
+          slot: me.slot,
+          hintsRemaining: Math.max(
+            0,
+            HINTS.maxPerPuzzle -
+              hintsTotal(me.hints ?? emptyHints()),
+          ),
+          gaveUp: Boolean(me.gaveUp),
+        }
+      : null,
   };
 }

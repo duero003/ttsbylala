@@ -983,6 +983,7 @@ export function PlayScreen({ initial }: { initial: ClientSession }) {
                         isWrong ? "wrong" : "",
                         isLocked ? "locked" : "",
                         pencil[key] && !ink[key] ? "pencil" : "",
+                        ink[key] || pencil[key] ? "has-letter" : "",
                         shakeKey === key ? "shake" : "",
                       ]
                         .filter(Boolean)

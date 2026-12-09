@@ -11,6 +11,7 @@ export interface TopBarUser {
 
 export function TopBar({ user }: { user: TopBarUser | null }) {
   const pathname = usePathname();
+  const isHome = pathname === "/";
   const isLeaderboard = pathname.startsWith("/leaderboard");
   const isProfile = pathname.startsWith("/profil");
   const isBattle = pathname.startsWith("/battle");
@@ -19,10 +20,32 @@ export function TopBar({ user }: { user: TopBarUser | null }) {
   return (
     <header className="topbar">
       <div className="topbar-inner">
+        <Link
+          href="/"
+          className={`home-btn ${isHome ? "active" : ""}`}
+          aria-label="Beranda"
+          aria-current={isHome ? "page" : undefined}
+          title="Beranda"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1v-9.5Z"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </Link>
+
         <Link href="/" className="wordmark" aria-label="TTS LALA, beranda">
-          <span className="wordmark-mark" aria-hidden="true">
-            TTS
-          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/logo-header.png"
+            alt=""
+            width={36}
+            height={36}
+            className="wordmark-logo"
+          />
           <span className="hidden min-[380px]:inline">TTS LALA</span>
         </Link>
 

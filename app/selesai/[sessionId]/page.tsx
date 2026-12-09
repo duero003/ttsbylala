@@ -166,7 +166,7 @@ export default async function ResultPage({
                   }
                   const number = session.layout.grid[r]?.[c]?.number;
                   return (
-                    <div key={`${r},${c}`} className="crossword-cell playable">
+                    <div key={`${r},${c}`} className="crossword-cell playable has-letter">
                       {number ? <span className="cell-number">{number}</span> : null}
                       <span className="letter">{letter}</span>
                     </div>

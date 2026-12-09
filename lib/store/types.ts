@@ -112,7 +112,10 @@ export interface Store {
     avatarUrl: string | null;
     email: string | null;
   }): Promise<ProfileRecord>;
-  updateProfile(userId: string, displayName: string): Promise<ProfileRecord | null>;
+  updateProfile(
+    userId: string,
+    patch: { displayName?: string; avatarUrl?: string | null },
+  ): Promise<ProfileRecord | null>;
 
   createReport(input: CreateReportInput): Promise<boolean>;
   countReportsSince(identity: ReportIdentity, sinceIso: string): Promise<number>;

@@ -22,11 +22,13 @@ export async function POST(
   const result = await finishCoopRoom(room.id, token, {
     cells: toProgressCells((parsed.data.cells ?? {}) as Record<string, unknown>),
     elapsedSeconds: parsed.data.elapsedSeconds ?? 0,
+    giveUp: parsed.data.giveUp,
   });
   if ("error" in result) return jsonError(result.error, result.status);
 
   return jsonOk({
     correct: result.correct,
+    gaveUp: result.gaveUp,
     wrongCells: result.wrongCells,
     emptyCells: result.emptyCells,
     room: serializeCoopRoom(result.room, token),

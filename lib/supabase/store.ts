@@ -342,10 +342,15 @@ export const supabaseStore: Store = {
     return mapProfile(data as Record<string, unknown>, input.email);
   },
 
-  async updateProfile(userId: string, displayName: string) {
+  async updateProfile(userId: string, patch) {
+    const update: Record<string, unknown> = {};
+    if (patch.displayName !== undefined) update.display_name = patch.displayName;
+    if (patch.avatarUrl !== undefined) update.avatar_url = patch.avatarUrl;
+    if (Object.keys(update).length === 0) return this.getProfile(userId);
+
     const { data, error } = await client()
       .from("profiles")
-      .update({ display_name: displayName })
+      .update(update)
       .eq("id", userId)
       .select("id,display_name,avatar_url,created_at,role")
       .maybeSingle();

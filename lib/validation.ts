@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { LEVEL_IDS } from "@/config/game";
+import { AVATAR_URLS, LEVEL_IDS } from "@/config/game";
 
 export const levelSchema = z.enum(LEVEL_IDS, {
   errorMap: () => ({ message: "Level tidak dikenal." }),
@@ -82,6 +82,31 @@ export const profileSchema = z.object({
     .max(20, "Nama tampilan maksimal 20 karakter.")
     .regex(/^[A-Za-z0-9 ]+$/, "Nama hanya boleh berisi huruf, angka, dan spasi."),
 });
+
+/** Avatar choices are limited to the files shipped in public/avatars. */
+export const avatarSchema = z.object({
+  avatarUrl: z.enum(AVATAR_URLS, {
+    errorMap: () => ({ message: "Avatar tidak dikenal." }),
+  }),
+});
+
+/** PATCH /api/me/profile accepts a name update, an avatar update, or both. */
+export const profileUpdateSchema = z
+  .object({
+    displayName: z
+      .string()
+      .trim()
+      .min(1, "Nama tampilan minimal 1 karakter.")
+      .max(20, "Nama tampilan maksimal 20 karakter.")
+      .regex(/^[A-Za-z0-9 ]+$/, "Nama hanya boleh berisi huruf, angka, dan spasi.")
+      .optional(),
+    avatarUrl: z.enum(AVATAR_URLS, {
+      errorMap: () => ({ message: "Avatar tidak dikenal." }),
+    }).optional(),
+  })
+  .refine((value) => value.displayName !== undefined || value.avatarUrl !== undefined, {
+    message: "Tidak ada perubahan profil.",
+  });
 
 export const leaderboardQuerySchema = z.object({
   period: z.enum(["daily", "weekly", "all"]).default("daily"),

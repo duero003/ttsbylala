@@ -11,9 +11,11 @@
 - Leaderboard: harian, mingguan, sepanjang waktu
 - Battle 1v1: dua pemain, papan sama, skor tertinggi menang
 - Main Bersama: satu papan untuk 2–4 pemain, isi kotak secara kolaboratif
+- Bantuan, Cek, Undo, Hapus, dan Menyerah tersedia juga di Battle/Main Bersama
 - Statistik pribadi: skor terbaik, streak, riwayat 10 puzzle terakhir
 - Pencapaian/badge otomatis dari riwayat skor
 - Hapus akun permanen langsung dari halaman profil
+- Avatar chibi: pilih satu dari 10 avatar di halaman profil
 - Bantuan: maksimal 3 per puzzle (buka huruf, buka kata, cek jawaban)
 - Panel admin untuk meninjau laporan petunjuk dan kata
 - Autosave & lanjutkan setelah tutup tab

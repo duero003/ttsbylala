@@ -1,7 +1,14 @@
 /* TTS LALA service worker: offline fallback and static asset caching. */
-const VERSION = "tts-lala-v1";
+const VERSION = "tts-lala-v2";
 const STATIC_CACHE = `${VERSION}-static`;
-const PRECACHE = ["/offline", "/icon.svg", "/icons/icon-192.png", "/icons/icon-512.png"];
+const PRECACHE = [
+  "/offline",
+  "/icon.png",
+  "/logo-header.png",
+  "/icons/icon-192.png",
+  "/icons/icon-512.png",
+  "/icons/apple-touch-icon.png",
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -45,7 +52,9 @@ self.addEventListener("fetch", (event) => {
   if (
     url.pathname.startsWith("/_next/static/") ||
     url.pathname.startsWith("/icons/") ||
-    url.pathname === "/icon.svg"
+    url.pathname.startsWith("/avatars/") ||
+    url.pathname === "/icon.png" ||
+    url.pathname === "/logo-header.png"
   ) {
     event.respondWith(
       caches.match(request).then(

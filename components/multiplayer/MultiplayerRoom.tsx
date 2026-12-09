@@ -11,6 +11,7 @@ import {
   type FormEvent,
   type KeyboardEvent,
 } from "react";
+import { HINTS } from "@/config/game";
 import type { Direction, CellProgressValue, SafeEntry } from "@/lib/types";
 import type {
   BattleRoomView,
@@ -81,6 +82,9 @@ export function MultiplayerRoom({ mode, code }: Props) {
   const [elapsed, setElapsed] = useState(0);
   const [saveTick, setSaveTick] = useState(0);
   const [clueTab, setClueTab] = useState<Direction>("across");
+  const [hintsOpen, setHintsOpen] = useState(false);
+  const [wrongCells, setWrongCells] = useState<ReadonlySet<string>>(new Set());
+  const [history, setHistory] = useState<Record<string, string>[]>([]);
 
   const tokenRef = useRef<string | null>(null);
   const roomRef = useRef<Room | null>(null);
@@ -143,6 +147,12 @@ export function MultiplayerRoom({ mode, code }: Props) {
     const timer = window.setTimeout(() => setToast(null), 4000);
     return () => window.clearTimeout(timer);
   }, [toast]);
+
+  useEffect(() => {
+    if (wrongCells.size === 0) return;
+    const timer = window.setTimeout(() => setWrongCells(new Set()), 8000);
+    return () => window.clearTimeout(timer);
+  }, [wrongCells]);
 
   // Resolve the player token from local storage on mount.
   useEffect(() => {
@@ -290,6 +300,16 @@ export function MultiplayerRoom({ mode, code }: Props) {
     }
     return keys;
   }, [layout]);
+
+  // Start on a playable cell so keyboard input and hints have a real target.
+  useEffect(() => {
+    if (!entries.length) return;
+    const currentKey = cellKey(activeRef.current.row, activeRef.current.col);
+    const inAnyEntry = entries.some((entry) => entryKeys(entry).includes(currentKey));
+    if (inAnyEntry) return;
+    const first = entries[0];
+    setActive({ row: first.row, col: first.col, direction: first.direction });
+  }, [entries, setActive]);
   const filledCount = allCells.filter((key) => Boolean(cells[key])).length;
   const totalCells = allCells.length;
 
@@ -299,12 +319,24 @@ export function MultiplayerRoom({ mode, code }: Props) {
   const meFinished =
     isBattle && room ? (room as BattleRoomView).me?.finished ?? false : false;
   const readOnly = status === "finished" || meFinished;
+  const hintsRemaining = !room
+    ? HINTS.maxPerPuzzle
+    : isBattle
+      ? (room as BattleRoomView).me?.hintsRemaining ?? HINTS.maxPerPuzzle
+      : (room as CoopRoomView).hintsRemaining ?? HINTS.maxPerPuzzle;
+  const lockedKeys = useMemo<ReadonlySet<string>>(() => {
+    if (!room || !isBattle) return EMPTY_SET;
+    return new Set((room as BattleRoomView).me?.locked ?? []);
+  }, [room, isBattle]);
 
   function markDirty(keys: string[]) {
     for (const key of keys) dirtyRef.current.add(key);
   }
 
   function commit(nextCells: Record<string, string>, keys: string[]) {
+    if (keys.length > 0) {
+      setHistory((current) => [...current.slice(-19), { ...cellsRef.current }]);
+    }
     setCells(nextCells);
     markDirty(keys);
     setSaveTick((value) => value + 1);
@@ -335,7 +367,7 @@ export function MultiplayerRoom({ mode, code }: Props) {
         active: activeRef.current,
         ink: cellsRef.current,
         pencil: {},
-        locked: EMPTY_SET,
+        locked: lockedKeys,
         pencilMode: false,
       },
       entry,
@@ -358,7 +390,7 @@ export function MultiplayerRoom({ mode, code }: Props) {
         active: activeRef.current,
         ink: cellsRef.current,
         pencil: {},
-        locked: EMPTY_SET,
+        locked: lockedKeys,
         pencilMode: false,
       },
       entry,
@@ -468,7 +500,11 @@ export function MultiplayerRoom({ mode, code }: Props) {
       });
       applyRoom(result.room);
       if (giveUp) {
-        setToast("Kamu menyerah. Menunggu hasil lawan…");
+        setToast(
+          isBattle
+            ? "Kamu menyerah. Menunggu hasil lawan…"
+            : "Sesi diakhiri. Papan sudah dibuka untuk semua pemain.",
+        );
       } else if (isBattle) {
         if (result.correct) setToast("Benar! Menunggu hasil lawan…");
         else {
@@ -492,6 +528,109 @@ export function MultiplayerRoom({ mode, code }: Props) {
 
   function leave() {
     router.push(`/${mode}`);
+  }
+
+  async function useHint(type: "letter" | "word") {
+    if (!activeEntry || busy || readOnly) return;
+    setBusy(`hint-${type}`);
+    setError(null);
+    try {
+      const result = await apiFetch<{
+        revealedCells: Record<string, string>;
+        entryNumber: number;
+        hintsRemaining: number;
+        room: Room;
+      }>(`/api/${mode}/${code}/hint`, {
+        method: "POST",
+        headers: { "x-player-token": token ?? "" },
+        json: {
+          type,
+          row: activeRef.current.row,
+          col: activeRef.current.col,
+          direction: activeEntry.direction,
+          elapsedSeconds: elapsedRef.current,
+        },
+      });
+      for (const key of Object.keys(result.revealedCells)) dirtyRef.current.delete(key);
+      applyRoom(result.room);
+      setHintsOpen(false);
+      setWrongCells(new Set());
+      setToast(
+        type === "letter"
+          ? `Satu huruf dibuka. Sisa bantuan: ${result.hintsRemaining}.`
+          : `Kata nomor ${result.entryNumber} dibuka. Sisa bantuan: ${result.hintsRemaining}.`,
+      );
+    } catch (caught) {
+      setError(errorMessage(caught));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function checkBoard() {
+    if (busy || readOnly || !room) return;
+    setBusy("check");
+    setError(null);
+    try {
+      const result = await apiFetch<{
+        wrongCells: Array<{ row: number; col: number }>;
+        emptyCells: number;
+        complete: boolean;
+        hintsRemaining: number;
+        room: Room;
+      }>(`/api/${mode}/${code}/check`, {
+        method: "POST",
+        headers: { "x-player-token": token ?? "" },
+        json: { cells: cellsRef.current, elapsedSeconds: elapsedRef.current },
+      });
+      applyRoom(result.room);
+      setWrongCells(new Set(result.wrongCells.map(({ row, col }) => cellKey(row, col))));
+      if (result.complete) setToast("Papan sudah benar semua. Tekan Selesai.");
+      else {
+        setToast(
+          `Belum tepat. ${result.emptyCells} kotak kosong, ${result.wrongCells.length} kotak perlu diperbaiki. Sisa bantuan: ${result.hintsRemaining}.`,
+        );
+      }
+    } catch (caught) {
+      setError(errorMessage(caught));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  function undo() {
+    if (readOnly || history.length === 0) return;
+    const previous = { ...history[history.length - 1] };
+    for (const key of lockedKeys) {
+      if (cellsRef.current[key]) previous[key] = cellsRef.current[key];
+      else delete previous[key];
+    }
+    setHistory((current) => current.slice(0, -1));
+    const changed: string[] = [];
+    const union = new Set([...Object.keys(cellsRef.current), ...Object.keys(previous)]);
+    for (const key of union) {
+      if (lockedKeys.has(key)) continue;
+      if ((cellsRef.current[key] ?? "") !== (previous[key] ?? "")) changed.push(key);
+    }
+    setCells(previous);
+    markDirty(changed);
+    setSaveTick((value) => value + 1);
+    setWrongCells(new Set());
+  }
+
+  function clearBoard() {
+    if (readOnly) return;
+    const next = { ...cellsRef.current };
+    const changed: string[] = [];
+    for (const key of Object.keys(next)) {
+      if (lockedKeys.has(key)) continue;
+      delete next[key];
+      changed.push(key);
+    }
+    if (changed.length === 0) return;
+    commit(next, changed);
+    setWrongCells(new Set());
+    setToast("Isian dihapus. Huruf dari bantuan tetap terkunci.");
   }
 
   // -------------------------------------------------------------------------
@@ -610,19 +749,19 @@ export function MultiplayerRoom({ mode, code }: Props) {
   return (
     <div className="play-screen page-shell">
       <header className="mp-header">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
+        <div className="mp-header-main">
+          <div className="mp-header-badges">
             <span className="badge badge-primary">{isBattle ? "Battle 1v1" : "Main Bersama"}</span>
             <span className="badge">Kode {code}</span>
             <span className="badge">{levelLabel(room.level)}</span>
           </div>
-          <p className="muted mt-1 truncate text-xs">
+          <p className="mp-header-sub">
             {isBattle
               ? "Selesaikan papan lebih cepat dan tepat daripada lawan."
               : "Semua pemain mengisi papan yang sama. Selesaikan bersama."}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="mp-header-actions">
           <span className="badge tabular-nums">{formatDuration(elapsed)}</span>
           <button type="button" className="btn btn-ghost btn-sm" onClick={leave}>
             Keluar
@@ -726,7 +865,13 @@ export function MultiplayerRoom({ mode, code }: Props) {
                             : `${progress}%`}
                         </span>
                       ) : (
-                        <span className="muted">{"online" in player && player.online ? "online" : "offline"}</span>
+                        <span className="muted">
+                          {"gaveUp" in player && player.gaveUp
+                            ? "menyerah"
+                            : "online" in player && player.online
+                              ? "online"
+                              : "offline"}
+                        </span>
                       )}
                     </div>
                     <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[var(--surface-2)]">
@@ -749,7 +894,9 @@ export function MultiplayerRoom({ mode, code }: Props) {
                       ? winnerName
                         ? `${winnerName} menang!`
                         : "Battle selesai."
-                      : "Selesai! Papan sudah benar semua."}
+                      : (room as CoopRoomView).gaveUp
+                        ? "Sesi diakhiri — papan sudah dibuka."
+                        : "Selesai! Papan sudah benar semua."}
                   </p>
                   <p className="muted text-xs">
                     {isBattle
@@ -778,11 +925,16 @@ export function MultiplayerRoom({ mode, code }: Props) {
               <span className="muted text-xs">
                 {filledCount}/{totalCells} kotak terisi
               </span>
-              <span className="badge text-xs">
-                {activeEntry
-                  ? `${activeEntry.number} ${directionLabel(activeEntry.direction)}`
-                  : "Pilih kotak"}
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="badge text-xs">
+                  Bantuan {hintsRemaining}/{HINTS.maxPerPuzzle}
+                </span>
+                <span className="badge text-xs">
+                  {activeEntry
+                    ? `${activeEntry.number} ${directionLabel(activeEntry.direction)}`
+                    : "Pilih kotak"}
+                </span>
+              </div>
             </div>
 
             <div className="grid-scroll mt-2">
@@ -807,6 +959,8 @@ export function MultiplayerRoom({ mode, code }: Props) {
                     }
                     const isActive = key === cellKey(active.row, active.col);
                     const inWord = activeWordKeys.includes(key);
+                    const isWrong = wrongCells.has(key);
+                    const isLocked = lockedKeys.has(key);
                     return (
                       <button
                         key={key}
@@ -816,6 +970,9 @@ export function MultiplayerRoom({ mode, code }: Props) {
                           "crossword-cell playable",
                           inWord ? "in-word" : "",
                           isActive ? "active" : "",
+                          isWrong ? "wrong" : "",
+                          isLocked ? "locked" : "",
+                          cells[key] ? "has-letter" : "",
                         ]
                           .filter(Boolean)
                           .join(" ")}
@@ -868,6 +1025,47 @@ export function MultiplayerRoom({ mode, code }: Props) {
               </span>
             </button>
 
+            {hintsOpen && !readOnly ? (
+              <div className="card card-pad mt-2" role="region" aria-label="Bantuan">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 className="text-sm font-black">Bantuan</h3>
+                  <span className="muted text-xs">
+                    Sisa {hintsRemaining} dari {HINTS.maxPerPuzzle}
+                  </span>
+                </div>
+                <p className="muted mt-1 text-xs">
+                  {activeEntry
+                    ? `Petunjuk aktif: ${activeEntry.number} ${directionLabel(activeEntry.direction)}.`
+                    : "Pilih kotak dulu untuk memakai bantuan."}
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={() => void useHint("letter")}
+                    disabled={busy !== null || !activeEntry || hintsRemaining <= 0}
+                  >
+                    Buka 1 huruf
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => void useHint("word")}
+                    disabled={busy !== null || !activeEntry || hintsRemaining <= 0}
+                  >
+                    Buka 1 kata
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    onClick={() => setHintsOpen(false)}
+                  >
+                    Tutup
+                  </button>
+                </div>
+              </div>
+            ) : null}
+
             <div className="play-actions">
               {!readOnly ? (
                 <button
@@ -879,7 +1077,53 @@ export function MultiplayerRoom({ mode, code }: Props) {
                   {busy === "finish" ? "Memeriksa…" : "Selesai"}
                 </button>
               ) : null}
-              {!readOnly && isBattle ? (
+              {!readOnly ? (
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => void checkBoard()}
+                  disabled={busy !== null || hintsRemaining <= 0}
+                  title={
+                    hintsRemaining <= 0
+                      ? "Batas bantuan sudah habis."
+                      : "Cek kotak yang salah (memakai 1 bantuan)"
+                  }
+                >
+                  {busy === "check" ? "Memeriksa…" : "Cek"}
+                </button>
+              ) : null}
+              {!readOnly ? (
+                <button
+                  type="button"
+                  className="btn btn-soft"
+                  onClick={() => setHintsOpen((open) => !open)}
+                  disabled={hintsRemaining <= 0 || busy !== null}
+                  aria-expanded={hintsOpen}
+                >
+                  Bantuan
+                </button>
+              ) : null}
+              {!readOnly ? (
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={undo}
+                  disabled={history.length === 0 || busy !== null}
+                >
+                  Undo
+                </button>
+              ) : null}
+              {!readOnly ? (
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={clearBoard}
+                  disabled={busy !== null}
+                >
+                  Hapus
+                </button>
+              ) : null}
+              {!readOnly ? (
                 <button
                   type="button"
                   className="btn btn-danger"

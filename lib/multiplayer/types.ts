@@ -1,5 +1,5 @@
 import type { Level } from "@/config/game";
-import type { CellProgressValue, SafeLayout, Solution } from "@/lib/types";
+import type { CellProgressValue, HintUsage, SafeLayout, Solution } from "@/lib/types";
 
 export type BattleStatus = "waiting" | "active" | "finished" | "cancelled";
 export type CoopStatus = "waiting" | "active" | "finished";
@@ -19,6 +19,11 @@ export interface BattlePlayerRecord {
   finishedAt: string | null;
   score: number | null;
   lastSeenAt: string;
+  /** Hint usage lives in the players JSONB, so no schema migration is needed. */
+  hints?: HintUsage;
+  /** Cells opened by a hint cannot be overwritten by typing. */
+  locked?: string[];
+  gaveUp?: boolean;
 }
 
 export interface BattleRoomRecord {
@@ -42,6 +47,8 @@ export interface CoopPlayerRecord {
   name: string;
   userId: string | null;
   lastSeenAt: string;
+  hints?: HintUsage;
+  gaveUp?: boolean;
 }
 
 export interface CoopRoomRecord {
@@ -88,7 +95,15 @@ export interface CoopCreateInput {
 export type BattlePlayerPatch = Partial<
   Pick<
     BattlePlayerRecord,
-    "cells" | "elapsedSeconds" | "finished" | "finishedAt" | "score" | "lastSeenAt"
+    | "cells"
+    | "elapsedSeconds"
+    | "finished"
+    | "finishedAt"
+    | "score"
+    | "lastSeenAt"
+    | "hints"
+    | "locked"
+    | "gaveUp"
   >
 >;
 
@@ -136,6 +151,8 @@ export interface BattleRoomView {
     elapsedSeconds: number;
     finished: boolean;
     score: number | null;
+    hintsRemaining: number;
+    locked: string[];
   } | null;
 }
 
@@ -144,6 +161,7 @@ export interface CoopPlayerView {
   name: string;
   isMe: boolean;
   online: boolean;
+  gaveUp: boolean;
 }
 
 export interface CoopRoomView {
@@ -157,4 +175,11 @@ export interface CoopRoomView {
   startedAt: string | null;
   finishedAt: string | null;
   joined: boolean;
+  hintsRemaining: number;
+  gaveUp: boolean;
+  me: {
+    slot: number;
+    hintsRemaining: number;
+    gaveUp: boolean;
+  } | null;
 }

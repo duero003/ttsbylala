@@ -186,6 +186,29 @@ export const BRAND = {
   primary: "#800020",
 } as const;
 
+/**
+ * Chibi avatars shipped in public/avatars. The selected value is stored as-is
+ * in profiles.avatar_url, so the database never depends on a third-party URL.
+ */
+export const AVATAR_URLS = [
+  "/avatars/avatar-1.png",
+  "/avatars/avatar-2.png",
+  "/avatars/avatar-3.png",
+  "/avatars/avatar-4.png",
+  "/avatars/avatar-5.png",
+  "/avatars/avatar-6.png",
+  "/avatars/avatar-7.png",
+  "/avatars/avatar-8.png",
+  "/avatars/avatar-9.png",
+  "/avatars/avatar-10.png",
+] as const;
+
+export type AvatarUrl = (typeof AVATAR_URLS)[number];
+
+export function isAvatarUrl(value: unknown): value is AvatarUrl {
+  return typeof value === "string" && (AVATAR_URLS as readonly string[]).includes(value);
+}
+
 export const LEVEL_ORDER: Level[] = ["mudah", "sedang", "sulit", "mini9", "mini7"];
 
 export function isLevel(value: unknown): value is Level {
